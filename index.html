@@ -1,9 +1,24 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#123c70"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><title>DSP Request Konsumsi</title></head>
-<body><header><div class="brand">DSP <span>GENERAL AFFAIR</span></div><h1>Pengajuan Konsumsi</h1><p>Formulir digital — PDF resmi perusahaan</p></header>
-<main><section class="panel"><h2>Data Pengajuan</h2><label>Departemen / Formulir<select id="dept"></select></label><label>Lokasi<select id="location"></select></label><label>Tanggal pengajuan<input id="date" type="date"></label><label>Nama pengaju<input id="author" placeholder="Nama lengkap"></label><div id="roleRows"></div><div class="totals" id="totals"></div></section>
-<section class="panel"><h2>Penerima konsumsi</h2><div class="grid2" id="receivers"></div></section>
-<section class="panel"><h2>Tanda tangan</h2><p class="hint">Tanda tangan digital dapat dibuat dengan jari pada layar HP. Jika tidak digunakan, PDF dapat ditandatangani manual setelah dicetak.</p><label>Tanda tangan pengaju<canvas id="sigAuthor" width="600" height="180"></canvas></label><button class="light" data-clear="sigAuthor">Hapus tanda tangan pengaju</button><label>Tanda tangan penerima<canvas id="sigReceiver" width="600" height="180"></canvas></label><button class="light" data-clear="sigReceiver">Hapus tanda tangan penerima</button></section>
-<button class="primary" id="generate">Buat PDF resmi perusahaan</button><p id="status" class="hint"></p></main>
-<footer>DSP/F/GA/011 · Dokumen keluaran menggunakan template PDF asli yang dipilih.</footer>
+<body><header>
+  <div class="header-card">
+    <img class="dsp-logo" src="logo-dsp.png" alt="Logo PT Dua Samudera Perkasa">
+    <div class="brand-copy"><span class="eyebrow">PT DUA SAMUDERA PERKASA</span><h1>Pengajuan Konsumsi</h1><p>Digital Request · General Affair</p></div>
+  </div>
+  <div class="header-accent"><span></span><span></span><span></span></div>
+</header>
+<main>
+<section class="panel"><h2>Formulir Pengajuan</h2>
+<label>Pilih formulir sesuai lembar yang digunakan<select id="form"></select></label>
+<label>Tanggal pengajuan<input id="date" type="date"></label>
+<label>Nama pengaju <small>(akan diisi di dalam tanda kurung pada PDF asli)</small><input id="author" placeholder="Nama lengkap"></label>
+<div id="roleRows"></div><div class="totals" id="totals"></div></section>
+<section class="panel"><h2>Nama penerima</h2><div class="grid2" id="receivers"></div></section>
+<section class="panel"><h2>Tanda tangan</h2><p class="hint">Tanda tangan dapat dibuat dengan jari pada layar HP. Jika dikosongkan, dokumen dapat ditandatangani manual setelah dicetak.</p>
+<label>Tanda tangan pengaju<canvas id="sigAuthor" width="600" height="180"></canvas></label><button class="light" data-clear="sigAuthor">Hapus tanda tangan pengaju</button>
+<label>Tanda tangan penerima<canvas id="sigReceiver" width="600" height="180"></canvas></label><button class="light" data-clear="sigReceiver">Hapus tanda tangan penerima</button></section>
+<button class="primary" id="generate">Buat PDF dari formulir asli</button>
+<div class="actions"><button class="secondary" id="download" disabled>⬇ Unduh PDF</button><button class="whatsapp" id="share" disabled>Bagikan PDF / WhatsApp</button></div>
+<p id="status" class="hint" aria-live="polite"></p></main>
+<footer>DSP/F/GA/011 · Template asli perusahaan</footer>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script src="app.js"></script></body></html>

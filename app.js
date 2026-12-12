@@ -1,28 +1,120 @@
-const $=id=>document.getElementById(id);let master;
+const $=id=>document.getElementById(id);
+let master, lastPdfBlob=null, lastPdfName="";
 const mealNames=["Pagi","Siang","Sore","Shift 2"], kinds=["Kotak","Bungkus"];
-async function init(){master=await (await fetch("master.json")).json();$("dept").innerHTML=master.forms.map(f=>`<option value="${f.id}">${f.label}</option>`).join("");$("location").innerHTML=master.locations.map(x=>`<option>${x}</option>`).join("");$("date").value=new Date().toISOString().slice(0,10);$("dept").onchange=renderRoles;renderRoles();renderReceivers();document.querySelectorAll("[data-clear]").forEach(b=>b.onclick=()=>clearSig(b.dataset.clear));setupSig("sigAuthor");setupSig("sigReceiver");$("generate").onclick=makePDF}
-function renderRoles(){let d=$("dept").value,roles=master.departments[d]||master.departments["INFRA DAN PROJECT"];$("roleRows").innerHTML=roles.map((r,i)=>`<div class="role"><strong>${i+1}. ${r}</strong><div class="mealgrid">${mealNames.flatMap((m,mi)=>kinds.map((k,ki)=>{let id=`v-${i}-${mi*2+ki}`;return `<label>${m} ${k}<input type="number" min="0" step="1" value="0" id="${id}" inputmode="numeric"></label>`})).join("")}</div></div>`).join("");$("roleRows").querySelectorAll("input").forEach(x=>x.addEventListener("input",calcTotals));calcTotals()}
-function renderReceivers(){$("receivers").innerHTML=["Pagi","Siang","Malam","Shift 2"].map((n,i)=>`<label>Diterima oleh — ${n}<input id="receiver${i}" placeholder="Nama penerima"></label>`).join("")}
-function calcTotals(){let t=Array(8).fill(0);document.querySelectorAll("#roleRows .role").forEach((r,i)=>{for(let j=0;j<8;j++)t[j]+=Math.max(0,Number($(`v-${i}-${j}`).value)||0)});$("totals").textContent="Total: "+t.map((v,i)=>`${mealNames[Math.floor(i/2)]} ${kinds[i%2]} ${v}`).join(" · ")}
-function setupSig(id){let c=$(id),ctx=c.getContext("2d"),down=false;ctx.strokeStyle="#111";ctx.lineWidth=3;ctx.lineCap="round";function pos(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]}c.addEventListener("pointerdown",e=>{down=true;c.setPointerCapture(e.pointerId);let p=pos(e);ctx.beginPath();ctx.moveTo(...p)});c.addEventListener("pointermove",e=>{if(!down)return;ctx.lineTo(...pos(e));ctx.stroke()});["pointerup","pointercancel"].forEach(ev=>c.addEventListener(ev,()=>down=false))}
-function clearSig(id){let c=$(id);c.getContext("2d").clearRect(0,0,c.width,c.height)}
-function drawTop(page,text,x,top,size=8,opts={}){if(!text)return;page.drawText(String(text),{x,y:792-top-size,size,font:opts.font||font,color:PDFLib.rgb(0.05,0.05,0.05),maxWidth:opts.maxWidth||120})}
-let font;
-async function makePDF(){try{if(!window.PDFLib)throw Error("Library PDF belum termuat. Periksa koneksi internet lalu muat ulang.");$("generate").disabled=true;$("status").textContent="Membuat PDF dari formulir asli…";let d=$("dept").value,form=master.forms.find(f=>f.id===d),bytes=await fetch(encodeURIComponent(form.file)).then(r=>{if(!r.ok)throw Error("Template PDF tidak ditemukan: "+form.file);return r.arrayBuffer()});let pdf=await PDFLib.PDFDocument.load(bytes),page=pdf.getPages()[0],f=await pdf.embedFont(PDFLib.StandardFonts.Helvetica),fb=await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);font=f;
-const text=(s,x,t,sz=8,bold=false)=>{if(!s)return;page.drawText(String(s),{x,y:792-t-sz,size:sz,font:bold?fb:f,color:PDFLib.rgb(0,0,0)})};
-const check=(x,t)=>{page.drawText("X",{x,y:792-t-8,size:9,font:fb,color:PDFLib.rgb(0,0,0)})};
-let loc=$("location").value;let locMap={"SEI DUA":[48,98],"SEI DANAU":[143,98],"POWER PLANT":[267,98],"BATU ENGAU":[362,98],"HO":[48,116],"MESS JHONLIN":[143,116],"RIWANG":[143,116],"TABRU":[267,116],"LORI":[362,116],"PROYEK GROGOT":[362,116]};if(locMap[loc])check(...locMap[loc]);
-let div=d.startsWith("INFRA")?"INFRASTRUKTUR & PROJECT":d;let divMap={"HR":[48,144],"OP SUPPORT":[143,144],"PORT OPERATION":[267,144],"MOBILE PLANT":[362,144],"SHE":[48,162],"LOGISTIK":[143,162],"FIXED PLANT":[267,162],"POWER PLANT":[362,162],"GA":[458,162],"DREDGING":[143,144],"INFRASTRUKTUR & PROJECT":[458,144]};if(divMap[div])check(...divMap[div]);
-// data row grid: source PDF has 23 fixed rows, each 13.85pt tall; text baseline positioned within each row.
-let roles=master.departments[d]||[],y0=236.5,rowH=13.85,xs=[238,283,328,372,416,461,505,550],centers=xs.map((x,i)=>x+22);
-for(let i=0;i<23;i++){if(roles[i])text(roles[i],61,y0+i*rowH,6.6,true);for(let j=0;j<8;j++){let val=roles[i]?Number($(`v-${i}-${j}`).value)||0:0;if(val)text(val,centers[j]-4,y0+i*rowH,7,true)}}
-let totals=Array(8).fill(0);roles.forEach((r,i)=>{for(let j=0;j<8;j++)totals[j]+=Number($(`v-${i}-${j}`).value)||0});
-// Totals matrix at lower form. Rows Kotak, Bungkus, Total; 8 columns.
-let sumY=[583,597,611];for(let j=0;j<8;j++){let a=totals[j],b=totals[j^1];text(a,centers[j]-4,sumY[0],7,true);text(b,centers[j]-4,sumY[1],7,true);text(a+b,centers[j]-4,sumY[2],7,true)}
-text($("author").value,18,670,9,true);let rys=[689,689,689,689],rx=[240,329,419,508];for(let i=0;i<4;i++)text($(`receiver${i}`).value,rx[i],rys[i]+5,7,true);
-let date=$("date").value;if(date){let [yy,mm,dd]=date.split("-");text(`${dd}/${mm}/${yy}`,465,55,8,true)}
-// signatures fit inside the original signature boxes
-for(const [id,x,y,w,h] of [["sigAuthor",18,685,205,78],["sigReceiver",240,686,368,72]]){let c=$(id);if(c.toDataURL().length>1800){let im=await pdf.embedPng(c.toDataURL());page.drawImage(im,{x,y:792-y-h,width:w,height:h})}}
-let out=await pdf.save(),blob=new Blob([out],{type:"application/pdf"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;let safe=d.replaceAll(" ","_");a.download=`DSP_Konsumsi_${safe}_${date||"tanggal"}.pdf`;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);$("status").textContent="PDF berhasil dibuat menggunakan template asli: "+form.file;
-}catch(e){$("status").textContent="Gagal: "+e.message}finally{$("generate").disabled=false}}
-init();
+async function init(){
+  master=await (await fetch("master.json")).json();
+  $("form").innerHTML=master.forms.map(f=>`<option value="${f.id}">${f.label}</option>`).join("");
+  $("date").value=new Date().toISOString().slice(0,10);
+  $("form").onchange=renderRoles; renderRoles(); renderReceivers();
+  document.querySelectorAll("[data-clear]").forEach(b=>b.onclick=()=>clearSig(b.dataset.clear));
+  setupSig("sigAuthor"); setupSig("sigReceiver");
+  $("download").onclick=downloadPDF; $("share").onclick=sharePDF;
+}
+function renderRoles(){
+  const id=$("form").value, roles=master.departments[id]||master.departments["INFRA DAN PROJECT"];
+  $("roleRows").innerHTML=roles.map((r,i)=>`<div class="role"><strong>${i+1}. ${r}</strong><div class="mealgrid">${mealNames.flatMap((m,mi)=>kinds.map((k,ki)=>`<label>${m} ${k}<input type="number" min="0" step="1" value="0" id="v-${i}-${mi*2+ki}" inputmode="numeric"></label>`)).join("")}</div></div>`).join("");
+  $("roleRows").querySelectorAll("input").forEach(x=>x.addEventListener("input",calcTotals)); calcTotals();
+}
+function renderReceivers(){
+  $("receivers").innerHTML=["Pagi","Siang","Malam","Shift 2"].map((n,i)=>`<label>Diterima oleh — ${n}<input id="receiver${i}" placeholder="Nama penerima"></label>`).join("");
+}
+function calcTotals(){
+  const roles=master.departments[$("form").value]||[];
+  let t=Array(8).fill(0);
+  roles.forEach((r,i)=>{for(let j=0;j<8;j++)t[j]+=Math.max(0,Math.floor(Number($(`v-${i}-${j}`).value)||0));});
+  $("totals").textContent=mealNames.map((m,i)=>`${m}: Kotak ${t[i*2]} · Bungkus ${t[i*2+1]} · Total ${t[i*2]+t[i*2+1]}`).join(" | ");
+  return t;
+}
+function setupSig(id){
+  const c=$(id),ctx=c.getContext("2d");let down=false;
+  ctx.strokeStyle="#111";ctx.lineWidth=3;ctx.lineCap="round";
+  function pos(e){const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height];}
+  c.addEventListener("pointerdown",e=>{down=true;c.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(...pos(e));});
+  c.addEventListener("pointermove",e=>{if(down){ctx.lineTo(...pos(e));ctx.stroke();}});
+  ["pointerup","pointercancel"].forEach(ev=>c.addEventListener(ev,()=>down=false));
+}
+function clearSig(id){const c=$(id);c.getContext("2d").clearRect(0,0,c.width,c.height);}
+function isSignatureEmpty(c){
+  const d=c.getContext("2d").getImageData(0,0,c.width,c.height).data;
+  for(let i=3;i<d.length;i+=4)if(d[i]>0)return false; return true;
+}
+let lastPdfBytes=null;
+async function makePDF(){
+  if(!window.PDFLib)throw Error("Library PDF belum termuat. Periksa koneksi internet.");
+  const form=master.forms.find(f=>f.id===$("form").value);
+  const response=await fetch(encodeURIComponent(form.file));
+  if(!response.ok)throw Error("Template PDF tidak ditemukan: "+form.file);
+  const pdf=await PDFLib.PDFDocument.load(await response.arrayBuffer());
+  const page=pdf.getPages()[0],font=await pdf.embedFont(PDFLib.StandardFonts.Helvetica),bold=await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
+  const text=(value,x,top,size=8,strong=false)=>{
+    if(value===null||value===undefined||value==="")return;
+    page.drawText(String(value),{x,y:792-top-size,size,font:strong?bold:font,color:PDFLib.rgb(0,0,0)});
+  };
+  const totals=calcTotals(), roles=master.departments[form.id]||[];
+  // Role names are already printed on the source form. Only enter numeric values.
+  // Source form table rows start at top 236.4pt with 13.85pt spacing.
+  const rowTop=236.4,rowHeight=13.85;
+  // Horizontal centers measured from the original letter-size PDF.
+  const colX=[260.5,305.5,349.5,394.5,438.5,483.5,527.5,572.5];
+  for(let i=0;i<Math.min(roles.length,23);i++){
+    for(let j=0;j<8;j++){
+      const v=Math.max(0,Math.floor(Number($(`v-${i}-${j}`).value)||0));
+      if(v)text(v,colX[j]-3,rowTop+i*rowHeight,7,true);
+    }
+  }
+  // Totals: Kotak values only in Kotak cells; Bungkus only in Bungkus cells.
+  // Total row shows the combined count once per meal, in the Kotak cell of that meal.
+  const totalRows={kotak:578.5,bungkus:592.5,total:606.5};
+  for(let meal=0;meal<4;meal++){
+    if(totals[meal*2])text(totals[meal*2],colX[meal*2]-3,totalRows.kotak,7,true);
+    if(totals[meal*2+1])text(totals[meal*2+1],colX[meal*2+1]-3,totalRows.bungkus,7,true);
+    const combined=totals[meal*2]+totals[meal*2+1];
+    if(combined)text(combined,colX[meal*2]-3,totalRows.total,7,true);
+  }
+  // Name goes inside the parentheses already printed on the original PDF.
+  text($("author").value,27,739.0,8,true);
+  // Receiver names go inside their pre-printed parentheses.
+  const receiverX=[248,337,426,515];
+  for(let i=0;i<4;i++)text($(`receiver${i}`).value,receiverX[i],739.0,6.5,true);
+  // Date field only; location/division marks are preprinted in each selected template.
+  const date=$("date").value;
+  if(date){const [yy,mm,dd]=date.split("-");text(`${dd}/${mm}/${yy}`,480,48,8,true);}
+  // Signature images positioned in signature areas, not over printed labels/brackets.
+  if(!isSignatureEmpty($("sigAuthor"))){
+    const img=await pdf.embedPng($("sigAuthor").toDataURL());
+    page.drawImage(img,{x:95,y:35,width:105,height:62});
+  }
+  if(!isSignatureEmpty($("sigReceiver"))){
+    const img=await pdf.embedPng($("sigReceiver").toDataURL());
+    page.drawImage(img,{x:245,y:35,width:340,height:58});
+  }
+  lastPdfBytes=await pdf.save();
+  lastPdfBlob=new Blob([lastPdfBytes],{type:"application/pdf"});
+  const safe=form.id.replaceAll(" ","_");
+  lastPdfName=`DSP_Konsumsi_${safe}_${date||"tanggal"}.pdf`;
+  return {blob:lastPdfBlob,name:lastPdfName};
+}
+async function generate(){
+  $("status").textContent="Sedang membuat PDF dari formulir asli…";
+  $("download").disabled=true;$("share").disabled=true;
+  try{await makePDF();$("status").textContent="PDF berhasil dibuat. Silakan unduh atau bagikan melalui WhatsApp.";$("download").disabled=false;$("share").disabled=false;}
+  catch(e){$("status").textContent="Gagal: "+e.message;}
+}
+function downloadPDF(){
+  if(!lastPdfBlob)return;
+  const url=URL.createObjectURL(lastPdfBlob),a=document.createElement("a");
+  a.href=url;a.download=lastPdfName;a.click();setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+async function sharePDF(){
+  if(!lastPdfBlob){$("status").textContent="Buat PDF terlebih dahulu.";return;}
+  const file=new File([lastPdfBlob],lastPdfName,{type:"application/pdf"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
+    try{await navigator.share({files:[file],title:"Pengajuan Konsumsi DSP",text:"Terlampir PDF pengajuan konsumsi."});}
+    catch(e){if(e.name!=="AbortError")$("status").textContent="Gagal membagikan: "+e.message;}
+  }else{
+    downloadPDF();
+    $("status").textContent="PDF diunduh. Perangkat/browser ini belum mendukung berbagi file langsung; buka WhatsApp lalu lampirkan PDF dari folder Unduhan.";
+  }
+}
+$("generate").addEventListener("click",generate);
+init().catch(e=>$("status").textContent="Gagal memuat aplikasi: "+e.message);
