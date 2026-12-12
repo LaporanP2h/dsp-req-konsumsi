@@ -65,3 +65,24 @@ Upload semua isi folder ini ke root repository GitHub. Seluruh 12 file PDF harus
 - RIWANG dan TABRU hanya menyalin bagian INFRA; tidak ada sheet PROJECT RIWANG/TABRU.
 - Baris total tidak ditimpa.
 Workbook pasangannya: `Rekap_Konsumsi_DSP_DESEMBER_2026.xlsx`.
+
+
+## Catatan revisi
+Fitur **Salin ke Excel hanya untuk formulir GA**. Formulir departemen lain tetap dapat digunakan untuk membuat/mengunduh PDF, tetapi tidak menampilkan tombol salin Excel.
+
+
+## V12 — Integrasi Google Spreadsheet
+- Tombol `Kirim ke Spreadsheet` mengirim data formulir ke Apps Script Web App yang dikonfigurasi.
+- Target tab mengikuti pemetaan departemen/lokasi pada Apps Script.
+- Pengiriman browser menggunakan mode no-cors; browser tidak dapat membaca balasan server. Setelah mengirim, periksa tab tujuan untuk konfirmasi.
+- Versi endpoint ini disiapkan untuk workbook periode Desember 2026.
+- Pastikan Apps Script memiliki fungsi doPost yang menerima payload `{token, formId, date, author, roles}` dan mapping jabatan sesuai tab workbook.
+
+
+## V13 — Kirim pengajuan + siapkan PDF WhatsApp
+- Tombol utama bernama `Kirim Pengajuan`.
+- Mengirim data ke Apps Script Web App, lalu membuat PDF berdasarkan template asli.
+- Pada perangkat yang mendukung berbagi file, menu berbagi sistem dibuka agar pengguna memilih WhatsApp lalu kontak/grup tujuan.
+- Pada perangkat tanpa dukungan berbagi file, PDF diunduh dan WhatsApp dibuka dengan teks; pengguna harus melampirkan PDF secara manual.
+- Pengguna tetap harus menekan tombol Kirim di WhatsApp. Pengiriman otomatis penuh memerlukan WhatsApp Business Platform/API dan konfigurasi nomor penerima.
+- Karena fetch Apps Script menggunakan mode no-cors, tampilan browser tidak dapat membaca konfirmasi server. Pastikan data benar-benar masuk di sheet sebelum dipakai operasional.

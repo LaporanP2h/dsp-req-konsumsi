@@ -18,11 +18,10 @@
 <label>Tanda tangan pengaju<canvas id="sigAuthor" width="420" height="120"></canvas></label><button class="light" data-clear="sigAuthor">Hapus tanda tangan pengaju</button>
 <label>Tanda tangan penerima<canvas id="sigReceiver" width="420" height="120"></canvas></label><button class="light" data-clear="sigReceiver">Hapus tanda tangan penerima</button></section>
 <button class="primary" id="generate">Buat PDF dari formulir asli</button>
-<section class="panel excel-panel"><h2>Rekap ke Excel</h2>
-<p class="hint">Terhubung dengan workbook Rekap Konsumsi DSP periode Desember 2026. Pilih formulir, lalu tombol salin akan menyesuaikan sheet dan jumlah jabatan.</p>
-<div id="excelCopyActions" class="excel-actions"></div>
-<p class="hint" id="excelCopyNote">Salin data, lalu tempel pada sheet dan sel tujuan yang ditampilkan.</p>
-<p class="hint">Urutan kolom: P (Pagi), S (Siang), M (Sore), L (Shift 2). Nilai yang disalin adalah Kotak + Bungkus. Data ditempel mulai baris 7; baris total tidak ditimpa.</p></section>
+<section class="panel excel-panel"><h2>Integrasi Google Spreadsheet</h2>
+<p class="hint">Setelah pengajuan, data dikirim ke Google Spreadsheet dan PDF formulir asli disiapkan untuk dibagikan melalui WhatsApp.</p>
+<button class="primary" id="sendSpreadsheet" type="button">Kirim Pengajuan</button>
+<p class="hint">Setelah klik Kirim Pengajuan, pilih WhatsApp dan pilih nomor GA atau grup tujuan. Periksa kembali sebelum menekan Kirim di WhatsApp.</p></section>
 <div class="actions"><button class="secondary" id="download" disabled>⬇ Unduh PDF</button><button class="whatsapp" id="share" disabled>Bagikan PDF / WhatsApp</button></div>
 <p id="status" class="hint" aria-live="polite"></p></main>
 <footer>DSP/F/GA/011 · Template asli perusahaan</footer>

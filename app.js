@@ -8,7 +8,7 @@ async function init(){
   $("form").onchange=()=>{renderRoles();renderExcelCopyActions();}; renderRoles(); renderReceivers(); renderExcelCopyActions();
   document.querySelectorAll("[data-clear]").forEach(b=>b.onclick=()=>clearSig(b.dataset.clear));
   setupSig("sigAuthor"); setupSig("sigReceiver");
-  $("download").onclick=downloadPDF; $("share").onclick=sharePDF;
+  $("download").onclick=downloadPDF; $("share").onclick=sharePDF; $("sendSpreadsheet").onclick=sendToSpreadsheet;
 }
 function renderRoles(){
   const id=$("form").value, roles=master.departments[id]||master.departments["INFRA DAN PROJECT"];
@@ -26,86 +26,91 @@ function calcTotals(){
   return t;
 }
 
-// Rekap Excel Desember 2026: satu nilai per waktu makan = Kotak + Bungkus.
-function excelColumn(n){
-  let s="";
-  while(n>0){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26);}
-  return s;
-}
-const excelTargets={
-  "GA":[{sheet:"GA",start:0,count:13}],
-  "HR":[{sheet:"HR",start:0,count:6}],
-  "SHE":[{sheet:"SHE",start:0,count:6}],
-  "LOGISTIK":[{sheet:"LOGISTIK",start:0,count:10}],
-  "OPERATIONAL":[{sheet:"OPERATIONAL",start:0,count:17}],
-  "MOBILE PLANT":[{sheet:"MOBILE PLANT",start:0,count:12}],
-  "FIXED PLANT":[{sheet:"FIXED PLANT",start:0,count:8}],
-  "POWER PLANT":[{sheet:"POWER PLANT",start:0,count:11}],
-  "INFRA DAN PROJECT":[
-    {sheet:"INFRA",start:0,count:12},
-    {sheet:"PROJECT",start:12,count:4}
-  ],
-  "INFRA DAN PROJECT RIWANG":[{sheet:"INFRA RIWANG",start:0,count:12}],
-  "INFRA DAN PROJECT TABRU":[{sheet:"INFRA TABRU",start:0,count:12}],
-  "INFRA DAN PROJECT LORI":[
-    {sheet:"INFRA LORI",start:0,count:12},
-    {sheet:"PROJECT LORI",start:12,count:4}
-  ]
-};
-function renderExcelCopyActions(){
-  const id=$("form").value, targets=excelTargets[id]||[];
-  const host=$("excelCopyActions");
-  if(!host)return;
-  host.innerHTML=targets.map((t,i)=>
-    `<button class="excel-copy" type="button" data-target="${i}">▣ Salin ${t.sheet}</button>`
-  ).join("");
-  host.querySelectorAll("button").forEach(btn=>{
-    btn.onclick=()=>copyExcelTarget(targets[Number(btn.dataset.target)]);
-  });
-  const note=$("excelCopyNote");
-  if(note){
-    note.textContent=(id==="INFRA DAN PROJECT RIWANG"||id==="INFRA DAN PROJECT TABRU")
-      ? "Form PDF tetap mengikuti template asli. Rekap Excel hanya menyalin 12 jabatan INFRA karena sheet PROJECT RIWANG/TABRU memang tidak digunakan."
-      : (targets.length>1
-        ? "Form ini terbagi ke dua sheet Excel. Salin INFRA dan PROJECT secara terpisah, lalu tempel masing-masing pada sel tujuan yang ditampilkan."
-        : "Salin data, lalu tempel pada sheet dan sel tujuan yang ditampilkan. Setiap nilai waktu makan merupakan Kotak + Bungkus.");
+// Integrasi Google Spreadsheet DSP.
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxX_oU58LwXEPMhJYKASkuBflFgkgyAUTTvi70n7nYKPF2Xw6XruSDT-erF9wml1Qe1/exec";
+const GOOGLE_API_TOKEN = "DSP-KONSUMSI-2026-RAHASIA-01";
+
+async function sendToSpreadsheet(){
+  const formId=$("form").value;
+  const date=$("date").value;
+  const roles=master.departments[formId]||master.departments["INFRA DAN PROJECT"]||[];
+
+  if(!date){
+    $("status").textContent="Pilih tanggal pengajuan terlebih dahulu.";
+    return;
   }
-}
-async function copyExcelTarget(target){
-  const raw=$("date").value;
-  if(!raw){$("status").textContent="Pilih tanggal pengajuan terlebih dahulu.";return;}
-  const [year,month,day]=raw.split("-").map(Number);
+  const [year,month,day]=date.split("-").map(Number);
   if(year!==2026 || month!==12 || day<1 || day>31){
-    $("status").textContent="Workbook yang disiapkan adalah periode Desember 2026. Pilih tanggal 1–31 Desember 2026.";
+    $("status").textContent="Spreadsheet yang terhubung saat ini untuk periode Desember 2026.";
     return;
   }
-  const roles=master.departments[$("form").value]||[];
-  if(target.start+target.count>roles.length){
-    $("status").textContent="Jumlah jabatan pada formulir tidak sesuai. Penyalinan dibatalkan agar data tidak bergeser.";
+  if(!$("author").value.trim()){
+    $("status").textContent="Isi nama pengaju terlebih dahulu.";
     return;
   }
-  const rows=[];
-  for(let i=target.start;i<target.start+target.count;i++){
-    const vals=[];
-    for(let meal=0;meal<4;meal++){
-      const kotak=Math.max(0,Math.floor(Number($(`v-${i}-${meal*2}`).value)||0));
-      const bungkus=Math.max(0,Math.floor(Number($(`v-${i}-${meal*2+1}`).value)||0));
-      vals.push(kotak+bungkus);
-    }
-    rows.push(vals.join("\t"));
-  }
-  const tsv=rows.join("\n");
-  const startCol=5+(day-1)*4; // E = Pagi tanggal 1; DU = Pagi tanggal 31
-  const cell=`${excelColumn(startCol)}7`;
-  if(!navigator.clipboard || !navigator.clipboard.writeText){
-    $("status").textContent=`Clipboard belum tersedia. Tujuan: sheet ${target.sheet}, sel ${cell}. Buka aplikasi melalui HTTPS dan izinkan akses salin.`;
-    return;
-  }
+
+  const roleData=roles.map((name,i)=>({
+    name,
+    kotak:[0,1,2,3].map(m=>Math.max(0,Math.floor(Number($(`v-${i}-${m*2}`).value)||0))),
+    bungkus:[0,1,2,3].map(m=>Math.max(0,Math.floor(Number($(`v-${i}-${m*2+1}`).value)||0)))
+  }));
+
+  const payload={
+    token:GOOGLE_API_TOKEN,
+    formId,
+    date,
+    author:$("author").value.trim(),
+    roles:roleData
+  };
+
+  const btn=$("sendSpreadsheet");
+  btn.disabled=true;
+  btn.textContent="Mengirim pengajuan…";
+  $("status").textContent="Menyimpan data ke Google Spreadsheet dan menyiapkan PDF…";
+
   try{
-    await navigator.clipboard.writeText(tsv);
-    $("status").textContent=`Berhasil disalin: ${target.count} jabatan untuk ${target.sheet}. Buka workbook Rekap Konsumsi DSP Desember 2026 → sheet ${target.sheet} → klik ${cell} → Paste. Pagi/Siang/Sore/Shift 2 masing-masing berisi Kotak + Bungkus.`;
-  }catch(e){
-    $("status").textContent=`Clipboard ditolak browser. Tujuan paste: sheet ${target.sheet}, sel ${cell}. Coba izinkan akses clipboard atau buka melalui HTTPS.`;
+    // Send data to Apps Script Web App.
+    await fetch(GOOGLE_SCRIPT_URL,{
+      method:"POST",
+      mode:"no-cors",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(payload)
+    });
+
+    // Create the original-template PDF after submitting the data.
+    const pdfResult=await makePDF();
+    const pdfFile=new File([pdfResult.blob],pdfResult.name,{type:"application/pdf"});
+    const shareText=`Pengajuan konsumsi ${formId} tanggal ${date} oleh ${$("author").value.trim()}.`;
+
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[pdfFile]})){
+      $("status").textContent="Data sudah dikirim. Pilih WhatsApp pada menu berbagi untuk mengirim PDF ke GA atau grup yang dituju.";
+      try{
+        await navigator.share({
+          files:[pdfFile],
+          title:"Pengajuan Konsumsi DSP",
+          text:shareText
+        });
+        $("status").textContent="Menu berbagi sudah dibuka. Pastikan PDF benar-benar terkirim di WhatsApp.";
+      }catch(shareError){
+        if(shareError.name==="AbortError"){
+          $("status").textContent="Data sudah dikirim ke spreadsheet. Pengiriman PDF dibatalkan; kamu masih bisa mengunduh PDF.";
+        }else{
+          downloadPDF();
+          $("status").textContent="Data sudah dikirim ke spreadsheet. PDF diunduh karena menu berbagi gagal dibuka. Lampirkan PDF tersebut di WhatsApp.";
+        }
+      }
+    }else{
+      downloadPDF();
+      const waText=encodeURIComponent(shareText+" PDF terlampir.");
+      window.open("https://wa.me/?text="+waText,"_blank");
+      $("status").textContent="Data sudah dikirim ke spreadsheet. PDF sudah diunduh; lampirkan file PDF di WhatsApp yang terbuka.";
+    }
+    btn.textContent="Kirim Pengajuan";
+  }catch(err){
+    $("status").textContent="Proses pengajuan gagal: "+err.message+". Periksa koneksi dan deployment Apps Script.";
+    btn.textContent="Coba Kirim Lagi";
+  }finally{
+    btn.disabled=false;
   }
 }
 
