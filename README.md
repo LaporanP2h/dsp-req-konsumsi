@@ -1,17 +1,10 @@
-# DSP Request Konsumsi V2 — PDF Template Asli
+# DSP Request Konsumsi V2 — FIX Template Path
 
-## Isi
-- Form mobile-first untuk 12 template PDF departemen.
-- Empat variasi PDF INFRA & PROJECT dipisahkan.
-- Data angka dan tanda tangan digital ditempatkan di atas PDF asli yang dipilih.
-- Hasil diunduh sebagai PDF; tidak menggunakan layout cetak HTML.
+PENTING: Upload SEMUA file di dalam ZIP ini ke ROOT repository GitHub, termasuk 12 file PDF. Jangan hanya upload file HTML/JS. Semua PDF sengaja diletakkan sejajar dengan index.html agar URL template dapat ditemukan dengan mudah di Vercel.
 
-## Cara deploy
-Upload seluruh isi folder ke root repository GitHub yang sudah terhubung ke Vercel. Redeploy.
+File aplikasi: index.html, app.js, style.css, master.json, manifest.webmanifest, sw.js.
+File template: GA.pdf, HR.pdf, SHE.pdf, LOGISTIK.pdf, OPERATIONAL.pdf, MOBILE PLANT.pdf, FIXED PLANT.pdf, POWER PLANT.pdf, serta empat PDF INFRA.
 
-## Catatan penting
-- Pembuatan PDF menggunakan pdf-lib dari CDN, sehingga saat membuat PDF diperlukan koneksi internet.
-- Posisi isian PDF merupakan pemetaan koordinat awal dan wajib diuji/kalibrasi dengan hasil cetak sebelum dipakai operasional.
-- Versi ini masih frontend: belum ada login, database terpusat, penyimpanan arsip server, nomor dokumen server, audit log, backup, atau sinkronisasi antarperangkat.
-- Tanda tangan layar adalah gambar tanda tangan, bukan tanda tangan elektronik tersertifikasi.
-- Jangan gunakan sebagai arsip audit resmi sampai pengujian layout dan backend audit selesai.
+Setelah upload, pastikan daftar file GitHub menampilkan GA.pdf dan 11 PDF lain di root yang sama dengan index.html. Kemudian tunggu redeploy Vercel dan lakukan hard refresh (Ctrl+F5).
+
+Catatan: versi ini masih perlu kalibrasi posisi data pada PDF dan belum memiliki backend arsip/audit terpusat.
