@@ -9,6 +9,7 @@ async function init(){
   document.querySelectorAll("[data-clear]").forEach(b=>b.onclick=()=>clearSig(b.dataset.clear));
   setupSig("sigAuthor"); setupSig("sigReceiver");
   $("mainAction").onclick=handleMainAction;
+  $("downloadPdfAction").onclick=downloadPDF;
 }
 function renderRoles(){
   const id=$("form").value, roles=master.departments[id]||master.departments["INFRA DAN PROJECT"];
@@ -54,6 +55,7 @@ async function handleMainAction(){
     await makePDF();
     submissionReady=true;
     btn.textContent="Kirim PDF Pengajuan ke GA";
+    $("downloadPdfAction").hidden=false;
     $("status").textContent="Data pengajuan telah dikirim dan PDF sudah disiapkan. Periksa tab tujuan di Spreadsheet untuk memastikan data masuk.";
     alert("Pengajuan diterima. PDF berhasil diproses.\n\nKlik tombol yang sama untuk mengirim PDF pengajuan ke GA melalui WhatsApp.");
   }catch(err){
@@ -150,6 +152,13 @@ async function makePDF(){
   lastPdfName=`DSP_Konsumsi_${safe}_${date||"tanggal"}.pdf`;
   return {blob:lastPdfBlob,name:lastPdfName};
 }
+function downloadPDF(){
+  if(!lastPdfBlob){alert("PDF belum tersedia. Ajukan terlebih dahulu.");return;}
+  const url=URL.createObjectURL(lastPdfBlob),a=document.createElement("a");
+  a.href=url;a.download=lastPdfName;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+
 async function sharePDF(){
   if(!lastPdfBlob){$("status").textContent="PDF belum tersedia. Ajukan terlebih dahulu.";return;}
   const file=new File([lastPdfBlob],lastPdfName,{type:"application/pdf"});
