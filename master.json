@@ -1,5 +1,5 @@
 {
-  "roles": {
+  "departments": {
     "GA": [
       "SUPERVISOR GA",
       "OFFICER GA",
@@ -99,61 +99,7 @@
       "PLANER",
       "ADMIN PLANER"
     ],
-    "INFRA DAN PROJECT - SEI DUA / HO": [
-      "MANAGER INFRA",
-      "SUPERVISOR INFRA",
-      "FOREMAN INFRASTRUKTUR",
-      "CHECKER & SUPPORT",
-      "DRIVER DUMP TRUCK",
-      "DRIVER WATER TRUCK",
-      "OPERATOR EXCAVATOR",
-      "OPERATOR VIBRO COMPACTOR",
-      "OPERATOR DOZER",
-      "OPERATOR GLEDER",
-      "ADMIN PCR",
-      "DRIVER JB",
-      "MANAGER PROJECT",
-      "SUPERINTENDENT PROJECT",
-      "SUPERVISOR PROJECT",
-      "OFFICER PROJECT"
-    ],
-    "INFRA DAN PROJECT - RIWANG": [
-      "MANAGER INFRA",
-      "SUPERVISOR INFRA",
-      "FOREMAN INFRASTRUKTUR",
-      "CHECKER & SUPPORT",
-      "DRIVER DUMP TRUCK",
-      "DRIVER WATER TRUCK",
-      "OPERATOR EXCAVATOR",
-      "OPERATOR VIBRO COMPACTOR",
-      "OPERATOR DOZER",
-      "OPERATOR GLEDER",
-      "ADMIN PCR",
-      "DRIVER JB",
-      "MANAGER PROJECT",
-      "SUPERINTENDENT PROJECT",
-      "SUPERVISOR PROJECT",
-      "OFFICER PROJECT"
-    ],
-    "INFRA DAN PROJECT - TABRU": [
-      "MANAGER INFRA",
-      "SUPERVISOR INFRA",
-      "FOREMAN INFRASTRUKTUR",
-      "CHECKER & SUPPORT",
-      "DRIVER DUMP TRUCK",
-      "DRIVER WATER TRUCK",
-      "OPERATOR EXCAVATOR",
-      "OPERATOR VIBRO COMPACTOR",
-      "OPERATOR DOZER",
-      "OPERATOR GLEDER",
-      "ADMIN PCR",
-      "DRIVER JB",
-      "MANAGER PROJECT",
-      "SUPERINTENDENT PROJECT",
-      "SUPERVISOR PROJECT",
-      "OFFICER PROJECT"
-    ],
-    "INFRA DAN PROJECT - LORI": [
+    "INFRA DAN PROJECT": [
       "MANAGER INFRA",
       "SUPERVISOR INFRA",
       "FOREMAN INFRASTRUKTUR",
@@ -172,22 +118,91 @@
       "OFFICER PROJECT"
     ]
   },
+  "forms": [
+    {
+      "id": "GA",
+      "label": "GA",
+      "file": "GA.pdf"
+    },
+    {
+      "id": "HR",
+      "label": "HR",
+      "file": "HR.pdf"
+    },
+    {
+      "id": "SHE",
+      "label": "SHE",
+      "file": "SHE.pdf"
+    },
+    {
+      "id": "LOGISTIK",
+      "label": "LOGISTIK",
+      "file": "LOGISTIK.pdf"
+    },
+    {
+      "id": "OPERATIONAL",
+      "label": "OPERATIONAL",
+      "file": "OPERATIONAL.pdf"
+    },
+    {
+      "id": "MOBILE PLANT",
+      "label": "MOBILE PLANT",
+      "file": "MOBILE PLANT.pdf"
+    },
+    {
+      "id": "FIXED PLANT",
+      "label": "FIXED PLANT",
+      "file": "FIXED PLANT.pdf"
+    },
+    {
+      "id": "POWER PLANT",
+      "label": "POWER PLANT",
+      "file": "POWER PLANT.pdf"
+    },
+    {
+      "id": "INFRA DAN PROJECT",
+      "label": "INFRA & PROJECT — HO / default",
+      "file": "INFRA DAN PROJECT.pdf"
+    },
+    {
+      "id": "INFRA DAN PROJECT RIWANG",
+      "label": "INFRA & PROJECT — RIWANG",
+      "file": "INFRA DAN PROJECT RIWANG.pdf"
+    },
+    {
+      "id": "INFRA DAN PROJECT TABRU",
+      "label": "INFRA & PROJECT — TABRU",
+      "file": "INFRA DAN PROJECT TABRU.pdf"
+    },
+    {
+      "id": "INFRA DAN PROJECT LORI",
+      "label": "INFRA & PROJECT — LORI",
+      "file": "INFRA DAN PROJECT LORI.pdf"
+    }
+  ],
   "locations": [
     "SEI DUA",
-    "HO",
     "SEI DANAU",
-    "MESS JHONLIN",
     "POWER PLANT",
     "BATU ENGAU",
+    "HO",
+    "MESS JHONLIN",
     "RIWANG",
     "TABRU",
     "LORI",
     "PROYEK GROGOT"
   ],
-  "shifts": [
-    "PAGI",
-    "SIANG",
-    "SORE",
-    "SHIFT 2"
+  "divisions": [
+    "HR",
+    "OP SUPPORT",
+    "PORT OPERATION",
+    "MOBILE PLANT",
+    "SHE",
+    "LOGISTIK",
+    "FIXED PLANT",
+    "POWER PLANT",
+    "GA",
+    "DREDGING",
+    "INFRASTRUKTUR & PROJECT"
   ]
 }

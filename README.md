@@ -1,15 +1,17 @@
-# DSP Request Konsumsi V1
+# DSP Request Konsumsi V2 — PDF Template Asli
 
-## Cara menjalankan
-- Upload seluruh isi folder ini ke root repository GitHub/Vercel.
-- Buka URL deployment.
-- Pilih departemen/formulir, lokasi, isi nama pengaju dan jumlah per jabatan.
-- Simpan pengajuan; arsip demo tersimpan di localStorage browser/perangkat tersebut.
-- Tombol Cetak / Simpan PDF membuka dialog print browser. Pilih Save as PDF.
-- Tanda tangan manual: kosongkan canvas, cetak PDF, tanda tangan kertas. Tanda tangan layar: bubuhkan di area canvas sebelum cetak.
+## Isi
+- Form mobile-first untuk 12 template PDF departemen.
+- Empat variasi PDF INFRA & PROJECT dipisahkan.
+- Data angka dan tanda tangan digital ditempatkan di atas PDF asli yang dipilih.
+- Hasil diunduh sebagai PDF; tidak menggunakan layout cetak HTML.
 
-## PENTING - status versi ini
-Ini adalah prototype frontend untuk uji alur dan format. Belum ada database server, login/otorisasi, sinkronisasi antarperangkat, backup terpusat, audit log server, atau tanda tangan elektronik tersertifikasi. localStorage hanya menyimpan data pada browser/perangkat yang digunakan dan dapat hilang jika data browser dihapus. Jangan gunakan sebagai arsip audit resmi/produksi sebelum backend terpusat dan kontrol akses disiapkan.
+## Cara deploy
+Upload seluruh isi folder ke root repository GitHub yang sudah terhubung ke Vercel. Redeploy.
 
-## Catatan sumber
-Master jabatan diambil dari 12 PDF sumber yang dilampirkan. Empat varian Infrastruktur & Project (SEI DUA/HO, RIWANG, TABRU, LORI) dipertahankan terpisah. Label lokasi dalam PDF bervariasi; daftar lokasi di prototype masih perlu divalidasi final dengan GA sebelum produksi.
+## Catatan penting
+- Pembuatan PDF menggunakan pdf-lib dari CDN, sehingga saat membuat PDF diperlukan koneksi internet.
+- Posisi isian PDF merupakan pemetaan koordinat awal dan wajib diuji/kalibrasi dengan hasil cetak sebelum dipakai operasional.
+- Versi ini masih frontend: belum ada login, database terpusat, penyimpanan arsip server, nomor dokumen server, audit log, backup, atau sinkronisasi antarperangkat.
+- Tanda tangan layar adalah gambar tanda tangan, bukan tanda tangan elektronik tersertifikasi.
+- Jangan gunakan sebagai arsip audit resmi sampai pengujian layout dan backend audit selesai.
