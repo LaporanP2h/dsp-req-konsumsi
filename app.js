@@ -5,7 +5,7 @@ async function init(){
   master=await (await fetch("master.json")).json();
   $("form").innerHTML=master.forms.map(f=>`<option value="${f.id}">${f.label}</option>`).join("");
   $("date").value=new Date().toISOString().slice(0,10);
-  $("form").onchange=renderRoles; renderRoles(); renderReceivers();
+  $("form").onchange=()=>{renderRoles();renderExcelCopyActions();}; renderRoles(); renderReceivers(); renderExcelCopyActions();
   document.querySelectorAll("[data-clear]").forEach(b=>b.onclick=()=>clearSig(b.dataset.clear));
   setupSig("sigAuthor"); setupSig("sigReceiver");
   $("download").onclick=downloadPDF; $("share").onclick=sharePDF;
@@ -25,6 +25,90 @@ function calcTotals(){
   $("totals").textContent=mealNames.map((m,i)=>`${m}: Kotak ${t[i*2]} · Bungkus ${t[i*2+1]} · Total ${t[i*2]+t[i*2+1]}`).join(" | ");
   return t;
 }
+
+// Rekap Excel Desember 2026: satu nilai per waktu makan = Kotak + Bungkus.
+function excelColumn(n){
+  let s="";
+  while(n>0){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26);}
+  return s;
+}
+const excelTargets={
+  "GA":[{sheet:"GA",start:0,count:13}],
+  "HR":[{sheet:"HR",start:0,count:6}],
+  "SHE":[{sheet:"SHE",start:0,count:6}],
+  "LOGISTIK":[{sheet:"LOGISTIK",start:0,count:10}],
+  "OPERATIONAL":[{sheet:"OPERATIONAL",start:0,count:17}],
+  "MOBILE PLANT":[{sheet:"MOBILE PLANT",start:0,count:12}],
+  "FIXED PLANT":[{sheet:"FIXED PLANT",start:0,count:8}],
+  "POWER PLANT":[{sheet:"POWER PLANT",start:0,count:11}],
+  "INFRA DAN PROJECT":[
+    {sheet:"INFRA",start:0,count:12},
+    {sheet:"PROJECT",start:12,count:4}
+  ],
+  "INFRA DAN PROJECT RIWANG":[{sheet:"INFRA RIWANG",start:0,count:12}],
+  "INFRA DAN PROJECT TABRU":[{sheet:"INFRA TABRU",start:0,count:12}],
+  "INFRA DAN PROJECT LORI":[
+    {sheet:"INFRA LORI",start:0,count:12},
+    {sheet:"PROJECT LORI",start:12,count:4}
+  ]
+};
+function renderExcelCopyActions(){
+  const id=$("form").value, targets=excelTargets[id]||[];
+  const host=$("excelCopyActions");
+  if(!host)return;
+  host.innerHTML=targets.map((t,i)=>
+    `<button class="excel-copy" type="button" data-target="${i}">▣ Salin ${t.sheet}</button>`
+  ).join("");
+  host.querySelectorAll("button").forEach(btn=>{
+    btn.onclick=()=>copyExcelTarget(targets[Number(btn.dataset.target)]);
+  });
+  const note=$("excelCopyNote");
+  if(note){
+    note.textContent=(id==="INFRA DAN PROJECT RIWANG"||id==="INFRA DAN PROJECT TABRU")
+      ? "Form PDF tetap mengikuti template asli. Rekap Excel hanya menyalin 12 jabatan INFRA karena sheet PROJECT RIWANG/TABRU memang tidak digunakan."
+      : (targets.length>1
+        ? "Form ini terbagi ke dua sheet Excel. Salin INFRA dan PROJECT secara terpisah, lalu tempel masing-masing pada sel tujuan yang ditampilkan."
+        : "Salin data, lalu tempel pada sheet dan sel tujuan yang ditampilkan. Setiap nilai waktu makan merupakan Kotak + Bungkus.");
+  }
+}
+async function copyExcelTarget(target){
+  const raw=$("date").value;
+  if(!raw){$("status").textContent="Pilih tanggal pengajuan terlebih dahulu.";return;}
+  const [year,month,day]=raw.split("-").map(Number);
+  if(year!==2026 || month!==12 || day<1 || day>31){
+    $("status").textContent="Workbook yang disiapkan adalah periode Desember 2026. Pilih tanggal 1–31 Desember 2026.";
+    return;
+  }
+  const roles=master.departments[$("form").value]||[];
+  if(target.start+target.count>roles.length){
+    $("status").textContent="Jumlah jabatan pada formulir tidak sesuai. Penyalinan dibatalkan agar data tidak bergeser.";
+    return;
+  }
+  const rows=[];
+  for(let i=target.start;i<target.start+target.count;i++){
+    const vals=[];
+    for(let meal=0;meal<4;meal++){
+      const kotak=Math.max(0,Math.floor(Number($(`v-${i}-${meal*2}`).value)||0));
+      const bungkus=Math.max(0,Math.floor(Number($(`v-${i}-${meal*2+1}`).value)||0));
+      vals.push(kotak+bungkus);
+    }
+    rows.push(vals.join("\t"));
+  }
+  const tsv=rows.join("\n");
+  const startCol=5+(day-1)*4; // E = Pagi tanggal 1; DU = Pagi tanggal 31
+  const cell=`${excelColumn(startCol)}7`;
+  if(!navigator.clipboard || !navigator.clipboard.writeText){
+    $("status").textContent=`Clipboard belum tersedia. Tujuan: sheet ${target.sheet}, sel ${cell}. Buka aplikasi melalui HTTPS dan izinkan akses salin.`;
+    return;
+  }
+  try{
+    await navigator.clipboard.writeText(tsv);
+    $("status").textContent=`Berhasil disalin: ${target.count} jabatan untuk ${target.sheet}. Buka workbook Rekap Konsumsi DSP Desember 2026 → sheet ${target.sheet} → klik ${cell} → Paste. Pagi/Siang/Sore/Shift 2 masing-masing berisi Kotak + Bungkus.`;
+  }catch(e){
+    $("status").textContent=`Clipboard ditolak browser. Tujuan paste: sheet ${target.sheet}, sel ${cell}. Coba izinkan akses clipboard atau buka melalui HTTPS.`;
+  }
+}
+
 function setupSig(id){
   const c=$(id),ctx=c.getContext("2d");let down=false;
   ctx.strokeStyle="#111";ctx.lineWidth=3;ctx.lineCap="round";

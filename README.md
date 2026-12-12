@@ -45,3 +45,23 @@ Upload semua isi folder ini ke root repository GitHub. Seluruh 12 file PDF harus
 - Tanda tangan pengaju dipindahkan ke area kiri yang ditandai pengguna, tepat di atas nama dalam tanda kurung.
 - Ukuran tanda tangan tetap dibatasi agar tidak melebar ke area lain.
 - Tanggal, total, template PDF asli, dan tata letak mobile dipertahankan dari V7.
+
+## Salin langsung ke Excel (V9)
+- Tombol **Salin ke Excel** menyalin blok TSV 13 baris × 4 kolom untuk sheet GA.
+- Susunan kolom: Pagi, Siang, Sore, Shift 2; setiap nilai adalah Kotak + Bungkus.
+- Pada workbook `Rekap Konsumsi.xlsx` yang diberikan, jabatan GA berada pada baris 7–19 dan tanggal November 2026 dimulai dari kolom E (P/S/M/L berulang).
+- Aplikasi menampilkan sel awal yang harus diklik sebelum Paste. Contoh: tanggal 1 November 2026 → `GA!E7`; tanggal 2 → `GA!I7`.
+- Fitur ini saat ini hanya untuk sheet GA pada workbook yang diperiksa. Formulir departemen lain belum memiliki sheet pemetaan dalam workbook tersebut.
+- Clipboard memerlukan browser yang mendukung Clipboard API dan akses HTTPS.
+
+
+## Rekap Excel — Desember 2026 (V10)
+- Pilih tanggal pada bulan Desember 2026.
+- Tombol salin menyesuaikan formulir dan sheet workbook.
+- Tempel mulai baris 7 pada kolom tanggal yang ditampilkan aplikasi.
+- Empat kolom berurutan adalah Pagi (P), Siang (S), Sore (M), Shift 2 (L).
+- Setiap nilai merupakan jumlah Kotak + Bungkus.
+- INFRA & PROJECT utama dan LORI memiliki tombol salin terpisah untuk sheet INFRA dan PROJECT.
+- RIWANG dan TABRU hanya menyalin bagian INFRA; tidak ada sheet PROJECT RIWANG/TABRU.
+- Baris total tidak ditimpa.
+Workbook pasangannya: `Rekap_Konsumsi_DSP_DESEMBER_2026.xlsx`.

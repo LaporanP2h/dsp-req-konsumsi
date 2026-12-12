@@ -44,3 +44,8 @@ button:active{transform:scale(.99)}
 @media(min-width:620px){.mealgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.mealgrid label{font-size:11px}.mealgrid input{font-size:15px}.role{padding:14px}.dsp-logo{width:105px;max-height:78px}}
 @media(max-width:420px){header,main{width:calc(100% - 20px)}header{padding-top:10px}.header-card{gap:10px;padding:11px 12px;border-radius:15px}.dsp-logo{width:65px;max-height:56px}.eyebrow{font-size:8px;letter-spacing:.7px}.brand-copy h1{font-size:19px}.brand-copy p{font-size:10px}.panel{padding:13px;margin:10px 0;border-radius:15px}.panel h2{font-size:16px;margin-bottom:12px}.role{padding:10px;margin:9px 0}.role strong{font-size:13px;margin-bottom:9px}.mealgrid{gap:8px}.mealgrid label{font-size:11px}.mealgrid input{height:42px;min-height:42px;font-size:16px;padding:7px 6px}.grid2{grid-template-columns:1fr;gap:2px}.actions{grid-template-columns:1fr}.primary,.secondary,.whatsapp{min-height:48px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+
+.excel-panel{border-color:#c9d9e8;background:linear-gradient(135deg,#fff 0%,#f3f9ff 100%)}.excel-copy{display:block;width:100%;min-height:50px;padding:13px 16px;border:0;border-radius:13px;background:linear-gradient(110deg,#146b45,#219765);color:#fff;font-size:15px;font-weight:850;box-shadow:0 5px 14px #041b3220;cursor:pointer}.excel-copy:active{transform:scale(.99)}
+
+.excel-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.excel-actions .excel-copy{flex:1 1 150px;min-height:46px}
