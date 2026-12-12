@@ -18,9 +18,9 @@ Upload semua isi folder ini ke root repository GitHub. Seluruh 12 file PDF harus
 - Tanda tangan pada layar merupakan gambar tanda tangan, bukan tanda tangan elektronik tersertifikasi.
 
 
-## V4 visual + signature refinement
-- Signature pads on the web form are narrower and centered for easier signing.
-- Signature image is cropped to the actual ink and scaled into a compact area in the original PDF.
-- The PDF totals are shifted slightly downward to align better with the printed total rows.
-- Added restrained blue/pink ambient motion, card entrance, subtle logo float and button sheen.
-- Respects prefers-reduced-motion accessibility setting.
+## V5 — penyempurnaan tanggal dan tanda tangan
+- Tanggal ditampilkan dalam bahasa Indonesia dengan nama hari, contoh: Minggu, 22 November 2026, di atas label "Dibuat oleh,".
+- Tanggal numerik pada bagian kepala formulir tetap dipertahankan.
+- Tanda tangan dipotong dari area transparan canvas dan dibatasi ke kotak kecil agar tidak melebar.
+- Posisi baris total digeser sedikit ke bawah berdasarkan hasil uji visual V4.
+- Wajib uji hasil PDF di semua template sebelum pemakaian operasional/audit.

@@ -64,7 +64,7 @@ async function makePDF(){
   }
   // Totals: Kotak values only in Kotak cells; Bungkus only in Bungkus cells.
   // Total row shows the combined count once per meal, in the Kotak cell of that meal.
-  const totalRows={kotak:584.5,bungkus:598.5,total:612.5};
+  const totalRows={kotak:585.5,bungkus:599.5,total:613.5};
   for(let meal=0;meal<4;meal++){
     if(totals[meal*2])text(totals[meal*2],colX[meal*2]-3,totalRows.kotak,7,true);
     if(totals[meal*2+1])text(totals[meal*2+1],colX[meal*2+1]-3,totalRows.bungkus,7,true);
@@ -76,29 +76,38 @@ async function makePDF(){
   // Receiver names go inside their pre-printed parentheses.
   const receiverX=[248,337,426,515];
   for(let i=0;i<4;i++)text($(`receiver${i}`).value,receiverX[i],739.0,6.5,true);
-  // Date field only; location/division marks are preprinted in each selected template.
+  // Date: spell out weekday and Indonesian month, above the preprinted "Dibuat oleh," label.
   const date=$("date").value;
-  if(date){const [yy,mm,dd]=date.split("-");text(`${dd}/${mm}/${yy}`,480,48,8,true);}
-  // Crop the transparent canvas to the actual ink so the signature does not stretch
-  // across the full drawing pad. Keep each mark compact inside the printed box.
-  async function embedTrimmedSignature(canvasId,maxW,maxH){
-    const c=$(canvasId),ctx=c.getContext("2d"),data=ctx.getImageData(0,0,c.width,c.height);
-    let minX=c.width,minY=c.height,maxX=-1,maxY=-1;
-    for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){
-      if(data.data[(y*c.width+x)*4+3]>12){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
-    }
-    if(maxX<minX)return null;
-    const pad=8;minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);maxX=Math.min(c.width-1,maxX+pad);maxY=Math.min(c.height-1,maxY+pad);
-    const crop=document.createElement("canvas");crop.width=maxX-minX+1;crop.height=maxY-minY+1;
-    crop.getContext("2d").drawImage(c,minX,minY,crop.width,crop.height,0,0,crop.width,crop.height);
-    const image=await pdf.embedPng(crop.toDataURL("image/png"));
-    const scale=Math.min(maxW/image.width,maxH/image.height);
-    return {image,width:image.width*scale,height:image.height*scale};
+  if(date){
+    const [yy,mm,dd]=date.split("-").map(Number);
+    const localDate=new Date(yy,mm-1,dd);
+    const dateLabel=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(localDate);
+    const titleDate=dateLabel.charAt(0).toLocaleUpperCase("id-ID")+dateLabel.slice(1);
+    text(titleDate,27,666,8,true);
+    // Keep the original numeric date near the document heading as printed in the template.
+    text(`${String(dd).padStart(2,"0")}/${String(mm).padStart(2,"0")}/${yy}`,480,48,8,true);
   }
-  const sigA=await embedTrimmedSignature("sigAuthor",76,42);
-  if(sigA)page.drawImage(sigA.image,{x:112,y:37,width:sigA.width,height:sigA.height});
-  const sigR=await embedTrimmedSignature("sigReceiver",72,40);
-  if(sigR)page.drawImage(sigR.image,{x:285,y:38,width:sigR.width,height:sigR.height});
+  // Crop transparent canvas margins so the drawn signature stays compact and centered.
+  async function embedTrimmedSignature(canvas, box){
+    const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
+    const pixels=ctx.getImageData(0,0,w,h).data;
+    let minX=w,minY=h,maxX=-1,maxY=-1;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      if(pixels[(y*w+x)*4+3]>12){if(x<minX)minX=x;if(y<minY)minY=y;if(x>maxX)maxX=x;if(y>maxY)maxY=y;}
+    }
+    if(maxX<0)return null;
+    const pad=7;minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);maxX=Math.min(w-1,maxX+pad);maxY=Math.min(h-1,maxY+pad);
+    const crop=document.createElement("canvas");crop.width=maxX-minX+1;crop.height=maxY-minY+1;
+    crop.getContext("2d").drawImage(canvas,minX,minY,crop.width,crop.height,0,0,crop.width,crop.height);
+    const png=await pdf.embedPng(crop.toDataURL("image/png"));
+    const scale=Math.min(box.width/png.width,box.height/png.height);
+    const dw=png.width*scale,dh=png.height*scale;
+    page.drawImage(png,{x:box.x+(box.width-dw)/2,y:box.y+(box.height-dh)/2,width:dw,height:dh});
+  }
+  // Small author signature area below "Dibuat oleh," and above the printed name in parentheses.
+  await embedTrimmedSignature($("sigAuthor"),{x:66,y:43,width:78,height:38});
+  // Receiver signature stays compact within its designated receiver block.
+  await embedTrimmedSignature($("sigReceiver"),{x:252,y:43,width:300,height:34});
   lastPdfBytes=await pdf.save();
   lastPdfBlob=new Blob([lastPdfBytes],{type:"application/pdf"});
   const safe=form.id.replaceAll(" ","_");

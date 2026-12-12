@@ -14,9 +14,9 @@
 <label>Nama pengaju <small>(akan diisi di dalam tanda kurung pada PDF asli)</small><input id="author" placeholder="Nama lengkap"></label>
 <div id="roleRows"></div><div class="totals" id="totals"></div></section>
 <section class="panel"><h2>Nama penerima</h2><div class="grid2" id="receivers"></div></section>
-<section class="panel"><h2>Tanda tangan</h2><p class="hint">Tanda tangan dapat dibuat dengan jari pada layar HP. Jika dikosongkan, dokumen dapat ditandatangani manual setelah dicetak.</p>
-<label>Tanda tangan pengaju<canvas id="sigAuthor" width="600" height="180"></canvas></label><button class="light" data-clear="sigAuthor">Hapus tanda tangan pengaju</button>
-<label>Tanda tangan penerima<canvas id="sigReceiver" width="600" height="180"></canvas></label><button class="light" data-clear="sigReceiver">Hapus tanda tangan penerima</button></section>
+<section class="panel"><h2>Tanda tangan</h2><p class="hint">Area tanda tangan dibuat ringkas agar goresan tetap rapi. Gunakan jari atau stylus; tanda tangan dapat dikosongkan jika akan ditandatangani manual.</p>
+<label>Tanda tangan pengaju<canvas id="sigAuthor" width="420" height="120"></canvas></label><button class="light" data-clear="sigAuthor">Hapus tanda tangan pengaju</button>
+<label>Tanda tangan penerima<canvas id="sigReceiver" width="420" height="120"></canvas></label><button class="light" data-clear="sigReceiver">Hapus tanda tangan penerima</button></section>
 <button class="primary" id="generate">Buat PDF dari formulir asli</button>
 <div class="actions"><button class="secondary" id="download" disabled>⬇ Unduh PDF</button><button class="whatsapp" id="share" disabled>Bagikan PDF / WhatsApp</button></div>
 <p id="status" class="hint" aria-live="polite"></p></main>
