@@ -39,3 +39,9 @@ Upload semua isi folder ini ke root repository GitHub. Seluruh 12 file PDF harus
 - Empat kolom hanya digunakan pada layar tablet/desktop lebar.
 - Ukuran input, jarak antar-kartu, header, tanggal, dan tombol disesuaikan untuk Safari iPhone.
 - Menghindari horizontal overflow dan menjaga ukuran sentuh yang nyaman.
+
+
+## V8 — posisi tanda tangan pengaju
+- Tanda tangan pengaju dipindahkan ke area kiri yang ditandai pengguna, tepat di atas nama dalam tanda kurung.
+- Ukuran tanda tangan tetap dibatasi agar tidak melebar ke area lain.
+- Tanggal, total, template PDF asli, dan tata letak mobile dipertahankan dari V7.

@@ -103,7 +103,7 @@ async function makePDF(){
     page.drawImage(png,{x:box.x+(box.width-dw)/2,y:box.y+(box.height-dh)/2,width:dw,height:dh});
   }
   // Small author signature area below "Dibuat oleh," and above the printed name in parentheses.
-  await embedTrimmedSignature($("sigAuthor"),{x:74,y:63,width:86,height:38});
+  await embedTrimmedSignature($("sigAuthor"),{x:8,y:63,width:76,height:38});
   // Receiver signature stays compact within its designated receiver block.
   await embedTrimmedSignature($("sigReceiver"),{x:252,y:54,width:300,height:28});
   lastPdfBytes=await pdf.save();
