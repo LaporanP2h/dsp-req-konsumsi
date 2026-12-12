@@ -64,7 +64,7 @@ async function makePDF(){
   }
   // Totals: Kotak values only in Kotak cells; Bungkus only in Bungkus cells.
   // Total row shows the combined count once per meal, in the Kotak cell of that meal.
-  const totalRows={kotak:578.5,bungkus:592.5,total:606.5};
+  const totalRows={kotak:584.5,bungkus:598.5,total:612.5};
   for(let meal=0;meal<4;meal++){
     if(totals[meal*2])text(totals[meal*2],colX[meal*2]-3,totalRows.kotak,7,true);
     if(totals[meal*2+1])text(totals[meal*2+1],colX[meal*2+1]-3,totalRows.bungkus,7,true);
@@ -79,15 +79,26 @@ async function makePDF(){
   // Date field only; location/division marks are preprinted in each selected template.
   const date=$("date").value;
   if(date){const [yy,mm,dd]=date.split("-");text(`${dd}/${mm}/${yy}`,480,48,8,true);}
-  // Signature images positioned in signature areas, not over printed labels/brackets.
-  if(!isSignatureEmpty($("sigAuthor"))){
-    const img=await pdf.embedPng($("sigAuthor").toDataURL());
-    page.drawImage(img,{x:95,y:35,width:105,height:62});
+  // Crop the transparent canvas to the actual ink so the signature does not stretch
+  // across the full drawing pad. Keep each mark compact inside the printed box.
+  async function embedTrimmedSignature(canvasId,maxW,maxH){
+    const c=$(canvasId),ctx=c.getContext("2d"),data=ctx.getImageData(0,0,c.width,c.height);
+    let minX=c.width,minY=c.height,maxX=-1,maxY=-1;
+    for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){
+      if(data.data[(y*c.width+x)*4+3]>12){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
+    }
+    if(maxX<minX)return null;
+    const pad=8;minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);maxX=Math.min(c.width-1,maxX+pad);maxY=Math.min(c.height-1,maxY+pad);
+    const crop=document.createElement("canvas");crop.width=maxX-minX+1;crop.height=maxY-minY+1;
+    crop.getContext("2d").drawImage(c,minX,minY,crop.width,crop.height,0,0,crop.width,crop.height);
+    const image=await pdf.embedPng(crop.toDataURL("image/png"));
+    const scale=Math.min(maxW/image.width,maxH/image.height);
+    return {image,width:image.width*scale,height:image.height*scale};
   }
-  if(!isSignatureEmpty($("sigReceiver"))){
-    const img=await pdf.embedPng($("sigReceiver").toDataURL());
-    page.drawImage(img,{x:245,y:35,width:340,height:58});
-  }
+  const sigA=await embedTrimmedSignature("sigAuthor",76,42);
+  if(sigA)page.drawImage(sigA.image,{x:112,y:37,width:sigA.width,height:sigA.height});
+  const sigR=await embedTrimmedSignature("sigReceiver",72,40);
+  if(sigR)page.drawImage(sigR.image,{x:285,y:38,width:sigR.width,height:sigR.height});
   lastPdfBytes=await pdf.save();
   lastPdfBlob=new Blob([lastPdfBytes],{type:"application/pdf"});
   const safe=form.id.replaceAll(" ","_");
