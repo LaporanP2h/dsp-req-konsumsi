@@ -24,3 +24,18 @@ Upload semua isi folder ini ke root repository GitHub. Seluruh 12 file PDF harus
 - Tanda tangan dipotong dari area transparan canvas dan dibatasi ke kotak kecil agar tidak melebar.
 - Posisi baris total digeser sedikit ke bawah berdasarkan hasil uji visual V4.
 - Wajib uji hasil PDF di semua template sebelum pemakaian operasional/audit.
+
+
+## V6 — koreksi berdasarkan bukti PDF hasil HP
+- Menghapus tanggal numerik tambahan di header agar tidak ada tanggal ganda.
+- Memindahkan tanggal panjang ke atas label "Dibuat oleh," dengan jarak yang cukup.
+- Menggeser tanda tangan pengaju ke area di antara label dan nama dalam tanda kurung, lebih kecil dan terpusat.
+- Menggeser angka ringkasan: Kotak, Bungkus, dan Total ke baris masing-masing pada template asli; baris pemisah kosong tidak diisi.
+- Tetap gunakan PDF asli; wajib uji kembali hasil dari semua formulir.
+
+
+## V7 — tata letak mobile
+- Form input angka memakai dua kolom pada layar HP agar label dan kotak input tidak bertumpuk atau terpotong.
+- Empat kolom hanya digunakan pada layar tablet/desktop lebar.
+- Ukuran input, jarak antar-kartu, header, tanggal, dan tombol disesuaikan untuk Safari iPhone.
+- Menghindari horizontal overflow dan menjaga ukuran sentuh yang nyaman.

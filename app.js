@@ -64,7 +64,7 @@ async function makePDF(){
   }
   // Totals: Kotak values only in Kotak cells; Bungkus only in Bungkus cells.
   // Total row shows the combined count once per meal, in the Kotak cell of that meal.
-  const totalRows={kotak:585.5,bungkus:599.5,total:613.5};
+  const totalRows={kotak:577.5,bungkus:592.0,total:621.0};
   for(let meal=0;meal<4;meal++){
     if(totals[meal*2])text(totals[meal*2],colX[meal*2]-3,totalRows.kotak,7,true);
     if(totals[meal*2+1])text(totals[meal*2+1],colX[meal*2+1]-3,totalRows.bungkus,7,true);
@@ -83,9 +83,7 @@ async function makePDF(){
     const localDate=new Date(yy,mm-1,dd);
     const dateLabel=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(localDate);
     const titleDate=dateLabel.charAt(0).toLocaleUpperCase("id-ID")+dateLabel.slice(1);
-    text(titleDate,27,666,8,true);
-    // Keep the original numeric date near the document heading as printed in the template.
-    text(`${String(dd).padStart(2,"0")}/${String(mm).padStart(2,"0")}/${yy}`,480,48,8,true);
+    text(titleDate,27,642,8,true);
   }
   // Crop transparent canvas margins so the drawn signature stays compact and centered.
   async function embedTrimmedSignature(canvas, box){
@@ -105,9 +103,9 @@ async function makePDF(){
     page.drawImage(png,{x:box.x+(box.width-dw)/2,y:box.y+(box.height-dh)/2,width:dw,height:dh});
   }
   // Small author signature area below "Dibuat oleh," and above the printed name in parentheses.
-  await embedTrimmedSignature($("sigAuthor"),{x:66,y:43,width:78,height:38});
+  await embedTrimmedSignature($("sigAuthor"),{x:74,y:63,width:86,height:38});
   // Receiver signature stays compact within its designated receiver block.
-  await embedTrimmedSignature($("sigReceiver"),{x:252,y:43,width:300,height:34});
+  await embedTrimmedSignature($("sigReceiver"),{x:252,y:54,width:300,height:28});
   lastPdfBytes=await pdf.save();
   lastPdfBlob=new Blob([lastPdfBytes],{type:"application/pdf"});
   const safe=form.id.replaceAll(" ","_");
