@@ -5,10 +5,10 @@ async function init(){
   master=await (await fetch("master.json")).json();
   $("form").innerHTML=master.forms.map(f=>`<option value="${f.id}">${f.label}</option>`).join("");
   $("date").value=new Date().toISOString().slice(0,10);
-  $("form").onchange=()=>{renderRoles();renderExcelCopyActions();}; renderRoles(); renderReceivers(); renderExcelCopyActions();
+  $("form").onchange=renderRoles; renderRoles(); renderReceivers();
   document.querySelectorAll("[data-clear]").forEach(b=>b.onclick=()=>clearSig(b.dataset.clear));
   setupSig("sigAuthor"); setupSig("sigReceiver");
-  $("download").onclick=downloadPDF; $("share").onclick=sharePDF; $("sendSpreadsheet").onclick=sendToSpreadsheet;
+  $("download").onclick=downloadPDF; $("share").onclick=sharePDF; $("sendSpreadsheet").onclick=sendToSpreadsheet; $("sendPdfWhatsApp").onclick=sharePDF;
 }
 function renderRoles(){
   const id=$("form").value, roles=master.departments[id]||master.departments["INFRA DAN PROJECT"];
@@ -35,79 +35,38 @@ async function sendToSpreadsheet(){
   const date=$("date").value;
   const roles=master.departments[formId]||master.departments["INFRA DAN PROJECT"]||[];
 
-  if(!date){
-    $("status").textContent="Pilih tanggal pengajuan terlebih dahulu.";
-    return;
-  }
+  if(!date){ $("status").textContent="Pilih tanggal pengajuan terlebih dahulu."; return; }
   const [year,month,day]=date.split("-").map(Number);
   if(year!==2026 || month!==12 || day<1 || day>31){
-    $("status").textContent="Spreadsheet yang terhubung saat ini untuk periode Desember 2026.";
-    return;
+    $("status").textContent="Spreadsheet yang terhubung saat ini untuk periode Desember 2026."; return;
   }
-  if(!$("author").value.trim()){
-    $("status").textContent="Isi nama pengaju terlebih dahulu.";
-    return;
-  }
+  if(!$("author").value.trim()){ $("status").textContent="Isi nama pengaju terlebih dahulu."; return; }
 
   const roleData=roles.map((name,i)=>({
     name,
     kotak:[0,1,2,3].map(m=>Math.max(0,Math.floor(Number($(`v-${i}-${m*2}`).value)||0))),
     bungkus:[0,1,2,3].map(m=>Math.max(0,Math.floor(Number($(`v-${i}-${m*2+1}`).value)||0)))
   }));
-
-  const payload={
-    token:GOOGLE_API_TOKEN,
-    formId,
-    date,
-    author:$("author").value.trim(),
-    roles:roleData
-  };
-
+  const payload={token:GOOGLE_API_TOKEN,formId,date,author:$("author").value.trim(),roles:roleData};
   const btn=$("sendSpreadsheet");
-  btn.disabled=true;
-  btn.textContent="Mengirim pengajuan…";
-  $("status").textContent="Menyimpan data ke Google Spreadsheet dan menyiapkan PDF…";
+  btn.disabled=true; btn.textContent="Memproses pengajuan…";
+  $("status").textContent="Mengirim data dan membuat PDF…";
 
   try{
-    // Send data to Apps Script Web App.
+    // Browser opaque POST to Apps Script. Verify destination tab after first live test.
     await fetch(GOOGLE_SCRIPT_URL,{
-      method:"POST",
-      mode:"no-cors",
+      method:"POST",mode:"no-cors",
       headers:{"Content-Type":"text/plain;charset=utf-8"},
       body:JSON.stringify(payload)
     });
 
-    // Create the original-template PDF after submitting the data.
-    const pdfResult=await makePDF();
-    const pdfFile=new File([pdfResult.blob],pdfResult.name,{type:"application/pdf"});
-    const shareText=`Pengajuan konsumsi ${formId} tanggal ${date} oleh ${$("author").value.trim()}.`;
-
-    if(navigator.share && navigator.canShare && navigator.canShare({files:[pdfFile]})){
-      $("status").textContent="Data sudah dikirim. Pilih WhatsApp pada menu berbagi untuk mengirim PDF ke GA atau grup yang dituju.";
-      try{
-        await navigator.share({
-          files:[pdfFile],
-          title:"Pengajuan Konsumsi DSP",
-          text:shareText
-        });
-        $("status").textContent="Menu berbagi sudah dibuka. Pastikan PDF benar-benar terkirim di WhatsApp.";
-      }catch(shareError){
-        if(shareError.name==="AbortError"){
-          $("status").textContent="Data sudah dikirim ke spreadsheet. Pengiriman PDF dibatalkan; kamu masih bisa mengunduh PDF.";
-        }else{
-          downloadPDF();
-          $("status").textContent="Data sudah dikirim ke spreadsheet. PDF diunduh karena menu berbagi gagal dibuka. Lampirkan PDF tersebut di WhatsApp.";
-        }
-      }
-    }else{
-      downloadPDF();
-      const waText=encodeURIComponent(shareText+" PDF terlampir.");
-      window.open("https://wa.me/?text="+waText,"_blank");
-      $("status").textContent="Data sudah dikirim ke spreadsheet. PDF sudah diunduh; lampirkan file PDF di WhatsApp yang terbuka.";
-    }
-    btn.textContent="Kirim Pengajuan";
+    await makePDF();
+    $("sendPdfWhatsApp").hidden=false;
+    $("download").disabled=false;
+    $("status").textContent="Proses selesai. Data sudah dikirim ke Spreadsheet dan PDF sudah dibuat. Tekan tombol KIRIM PDF untuk membagikannya melalui WhatsApp.";
+    btn.textContent="Pengajuan Diproses";
   }catch(err){
-    $("status").textContent="Proses pengajuan gagal: "+err.message+". Periksa koneksi dan deployment Apps Script.";
+    $("status").textContent="Gagal memproses: "+err.message;
     btn.textContent="Coba Kirim Lagi";
   }finally{
     btn.disabled=false;

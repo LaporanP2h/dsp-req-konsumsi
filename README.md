@@ -86,3 +86,11 @@ Fitur **Salin ke Excel hanya untuk formulir GA**. Formulir departemen lain tetap
 - Pada perangkat tanpa dukungan berbagi file, PDF diunduh dan WhatsApp dibuka dengan teks; pengguna harus melampirkan PDF secara manual.
 - Pengguna tetap harus menekan tombol Kirim di WhatsApp. Pengiriman otomatis penuh memerlukan WhatsApp Business Platform/API dan konfigurasi nomor penerima.
 - Karena fetch Apps Script menggunakan mode no-cors, tampilan browser tidak dapat membaca konfirmasi server. Pastikan data benar-benar masuk di sheet sebelum dipakai operasional.
+
+
+## V14 — Perbaikan tombol dan alur dua tahap
+- Memperbaiki init yang sebelumnya memanggil renderExcelCopyActions meskipun panel Excel telah dihapus. Kesalahan tersebut menghentikan inisialisasi dan membuat tombol/tanda tangan tidak aktif.
+- Tombol pertama: `Kirim Pengajuan` mengirim payload ke Apps Script dan membuat PDF dari template asli.
+- Setelah PDF berhasil dibuat, tombol kedua `Kirim PDF via WhatsApp` ditampilkan.
+- Tombol WhatsApp membuka pemilih berbagi file; pengguna memilih kontak/grup dan menekan Kirim.
+- Uji dulu satu pengajuan dengan data dummy. Karena POST menggunakan no-cors, pastikan tab spreadsheet benar-benar berubah.
