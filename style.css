@@ -49,3 +49,5 @@ button:active{transform:scale(.99)}
 
 .excel-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 .excel-actions .excel-copy{flex:1 1 150px;min-height:46px}
+
+.sig-tools{display:flex;flex-wrap:wrap;gap:7px;margin:7px 0 14px}.sig-tools button{flex:1 1 105px;min-height:38px;padding:8px 10px;font-size:12px}.sig-file{display:none}

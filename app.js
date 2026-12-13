@@ -7,6 +7,9 @@ async function init(){
   $("date").value=new Date().toISOString().slice(0,10);
   $("form").onchange=renderRoles; renderRoles(); renderReceivers();
   document.querySelectorAll("[data-clear]").forEach(b=>b.onclick=()=>clearSig(b.dataset.clear));
+  document.querySelectorAll("[data-import]").forEach(b=>b.onclick=()=>pasteOrChoose(b.dataset.import));
+  document.querySelectorAll("[data-camera]").forEach(b=>b.onclick=()=>{const input=$("file-"+b.dataset.camera);input.setAttribute("capture","environment");input.click();});
+  ["sigAuthor","sigReceiver"].forEach(id=>$("file-"+id).addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)processSignatureFile(id,f);e.target.value="";}));
   setupSig("sigAuthor"); setupSig("sigReceiver");
   $("mainAction").onclick=handleMainAction;
   $("downloadPdfAction").onclick=downloadPDF;
@@ -28,7 +31,7 @@ function calcTotals(){
 }
 
 // Integrasi Google Spreadsheet DSP.
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxX_oU58LwXEPMhJYKASkuBflFgkgyAUTTvi70n7nYKPF2Xw6XruSDT-erF9wml1Qe1/exec";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw_TpB8_mAHVNVRxc-6RQ4ir1wUlHRr51OEWKVnKQ6_PBjgwSL_9gLft4T_tKNi7RSN/exec";
 const GOOGLE_API_TOKEN = "DSP-KONSUMSI-2026-RAHASIA-01";
 
 let submissionReady=false;
@@ -64,6 +67,47 @@ async function handleMainAction(){
     alert("Pengajuan gagal diproses: "+err.message);
   }finally{btn.disabled=false;}
 }
+
+// Import/paste/camera signature. White paper is removed into alpha transparency.
+async function pasteOrChoose(id){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.read){
+      const items=await navigator.clipboard.read();
+      for(const item of items){const type=item.types.find(t=>t.startsWith('image/'));if(type){const blob=await item.getType(type);await processSignatureFile(id,blob);return;}}
+    }
+  }catch(e){}
+  $("file-"+id).removeAttribute("capture");$("file-"+id).click();
+}
+async function processSignatureFile(id,file){
+  try{
+    const url=URL.createObjectURL(file),img=new Image();
+    await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url;});
+    const max=1400,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+    const src=document.createElement('canvas');src.width=Math.max(1,Math.round(img.naturalWidth*scale));src.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    const sx=src.getContext('2d',{willReadFrequently:true});sx.drawImage(img,0,0,src.width,src.height);URL.revokeObjectURL(url);
+    const im=sx.getImageData(0,0,src.width,src.height),d=im.data;let minX=src.width,minY=src.height,maxX=-1,maxY=-1;
+    for(let y=0;y<src.height;y++)for(let x=0;x<src.width;x++){
+      const k=(y*src.width+x)*4,r=d[k],g=d[k+1],b=d[k+2],bright=(r+g+b)/3,spread=Math.max(r,g,b)-Math.min(r,g,b);
+      // Preserve dark ink; fade white/light paper and pale shadows to transparent.
+      let ink=255-bright;
+      if(bright>238 && spread<35) d[k+3]=0;
+      else if(bright>205 && spread<42) d[k+3]=Math.round(255*Math.max(0,Math.min(1,(238-bright)/33)));
+      else d[k+3]=Math.max(d[k+3],Math.round(255*Math.max(.25,Math.min(1,ink/105))));
+      if(d[k+3]>18){if(x<minX)minX=x;if(y<minY)minY=y;if(x>maxX)maxX=x;if(y>maxY)maxY=y;}
+    }
+    if(maxX<0)throw new Error('Tanda tangan tidak terbaca. Coba foto lebih dekat dengan tinta gelap dan kertas terang.');
+    const pad=Math.round(Math.max(8,Math.min(src.width,src.height)*.025));minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);maxX=Math.min(src.width-1,maxX+pad);maxY=Math.min(src.height-1,maxY+pad);
+    const crop=document.createElement('canvas');crop.width=maxX-minX+1;crop.height=maxY-minY+1;
+    const cx=crop.getContext('2d');const cropped=cx.createImageData(crop.width,crop.height);
+    for(let y=0;y<crop.height;y++)for(let x=0;x<crop.width;x++){const a=((y+minY)*src.width+(x+minX))*4,b=(y*crop.width+x)*4;cropped.data.set(d.subarray(a,a+4),b);}cx.putImageData(cropped,0,0);
+    const target=$(id),ctx=target.getContext('2d');ctx.clearRect(0,0,target.width,target.height);
+    const fit=Math.min((target.width-24)/crop.width,(target.height-18)/crop.height);const w=crop.width*fit,h=crop.height*fit;
+    ctx.drawImage(crop,(target.width-w)/2,(target.height-h)/2,w,h);
+    $('status').textContent='Tanda tangan berhasil ditempel. Latar foto sudah dibuat transparan.';
+  }catch(err){alert('Gagal mengambil tanda tangan: '+err.message);}
+}
+// Also allow direct Ctrl/Cmd+V paste while the signature area is focused.
+document.addEventListener('paste',async e=>{const active=document.activeElement;if(!active||!['sigAuthor','sigReceiver'].includes(active.id))return;const item=[...(e.clipboardData?.items||[])].find(x=>x.type.startsWith('image/'));if(item){e.preventDefault();await processSignatureFile(active.id,item.getAsFile());}});
 
 function setupSig(id){
   const c=$(id),ctx=c.getContext("2d");let down=false;

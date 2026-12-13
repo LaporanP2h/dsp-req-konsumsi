@@ -94,3 +94,12 @@ Fitur **Salin ke Excel hanya untuk formulir GA**. Formulir departemen lain tetap
 - Setelah PDF berhasil dibuat, tombol kedua `Kirim PDF via WhatsApp` ditampilkan.
 - Tombol WhatsApp membuka pemilih berbagi file; pengguna memilih kontak/grup dan menekan Kirim.
 - Uji dulu satu pengajuan dengan data dummy. Karena POST menggunakan no-cors, pastikan tab spreadsheet benar-benar berubah.
+
+
+## V18 — Integrasi Spreadsheet terbaru + tanda tangan tempel/kamera
+- URL Apps Script diperbarui ke deployment terbaru yang diberikan pengguna.
+- Alur utama tetap: `Ajukan` mengirim payload ke Apps Script dan membuat PDF; setelah selesai tombol utama berubah menjadi tombol berbagi PDF ke WhatsApp.
+- Tanda tangan pengaju dan penerima mendukung gambar dari clipboard (Tempel / Pilih Foto), pemilihan file, dan kamera perangkat.
+- Pemrosesan gambar di browser menghapus latar putih/terang secara otomatis, memotong area kosong, lalu menempatkan tanda tangan pada kanvas transparan. Hasil perlu dicek jika foto memiliki bayangan kuat, kertas berwarna, atau tinta sangat tipis.
+- Pengguna tetap harus memeriksa tab tujuan Spreadsheet setelah pengajuan karena browser memakai `no-cors` dan tidak dapat membaca respons server.
+- Untuk deploy, ekstrak ZIP dan unggah seluruh isi folder ke root repository GitHub, lalu tunggu Vercel selesai.
