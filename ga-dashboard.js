@@ -17,12 +17,14 @@ function gaJsonp(params){
 }
 function gaShowLogin(){ga$("gaLoginModal").hidden=false;ga$("gaPassword").value="";ga$("gaLoginError").textContent="";setTimeout(()=>ga$("gaPassword").focus(),80);}
 function gaOpenDashboard(){
+  document.body.classList.add("ga-dashboard-mode");
   ga$("gaLoginModal").hidden=true;
   document.querySelectorAll("main > section:not(#gaDashboardView), main > #status").forEach(el=>el.hidden=true);
   ga$("gaDashboardView").hidden=false;
   gaLoadDashboard();
 }
 function gaBackForm(){
+  document.body.classList.remove("ga-dashboard-mode");
   ga$("gaDashboardView").hidden=true;
   document.querySelectorAll("main > section:not(#gaDashboardView), main > #status").forEach(el=>el.hidden=false);
   window.scrollTo({top:0,behavior:"smooth"});

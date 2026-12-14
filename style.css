@@ -136,3 +136,69 @@ button:active{transform:scale(.99)}
 @media(min-width:1400px){.ga-mainpanel{padding:34px 38px}.ga-kpis article{padding:22px}.ga-card canvas{height:270px}}
 @media(max-width:900px){.ga-view{width:calc(100% - 16px);margin:8px auto}.ga-shell{grid-template-columns:1fr}.ga-sidebar{display:none}.ga-mainpanel{padding:16px}.ga-top{align-items:flex-start;flex-direction:column}.ga-user{align-self:stretch}.ga-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ga-grid{grid-template-columns:1fr}.ga-filters{flex-wrap:wrap}.ga-filters label{flex:1;min-width:145px}.ga-refresh{width:auto}}
 @media(max-width:480px){.ga-mainpanel{padding:12px}.ga-kpis article{padding:13px}.ga-kpis b{font-size:25px}.ga-card{padding:13px}.ga-card canvas{height:200px}}
+
+
+/* V21 — true full-screen receptionist dashboard */
+body.ga-dashboard-mode{min-height:100vh;background:#f3f5fa;overflow-x:hidden}
+body.ga-dashboard-mode>header{display:none!important}
+body.ga-dashboard-mode>main{
+  width:100%!important;max-width:none!important;
+  margin:0!important;padding:0!important;
+  min-height:100vh!important;
+}
+body.ga-dashboard-mode #gaDashboardView{
+  display:block!important;
+  width:100%!important;max-width:none!important;
+  min-height:100vh!important;height:auto!important;
+  margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;
+  box-shadow:none!important;
+  background:#f3f5fa!important;
+}
+body.ga-dashboard-mode #gaDashboardView[hidden]{display:none!important}
+body.ga-dashboard-mode .ga-shell{
+  display:grid!important;
+  grid-template-columns:250px minmax(0,1fr)!important;
+  width:100%!important;max-width:none!important;
+  min-height:100vh!important;height:auto!important;
+  border-radius:0!important;
+}
+body.ga-dashboard-mode .ga-sidebar{
+  position:sticky;top:0;height:100vh;min-height:100vh;
+  overflow-y:auto;padding:30px 18px 22px;
+}
+body.ga-dashboard-mode .ga-mainpanel{
+  width:100%;min-width:0;max-width:none;
+  padding:30px clamp(22px,3vw,52px) 32px;
+}
+body.ga-dashboard-mode .ga-top{margin-bottom:24px}
+body.ga-dashboard-mode .ga-kpis{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:16px!important;width:100%;
+}
+body.ga-dashboard-mode .ga-grid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1.35fr) minmax(320px,.9fr)!important;
+  gap:16px!important;width:100%;
+}
+body.ga-dashboard-mode .ga-card{min-width:0}
+body.ga-dashboard-mode .ga-card.ga-wide{grid-column:span 1}
+body.ga-dashboard-mode .ga-card canvas{width:100%!important;max-width:100%}
+body.ga-dashboard-mode .ga-tablewrap{width:100%;overflow-x:auto}
+body.ga-dashboard-mode .ga-table{min-width:620px}
+@media(min-width:1450px){
+  body.ga-dashboard-mode .ga-shell{grid-template-columns:270px minmax(0,1fr)!important}
+  body.ga-dashboard-mode .ga-mainpanel{padding:36px 48px}
+  body.ga-dashboard-mode .ga-grid{grid-template-columns:minmax(0,1.4fr) minmax(360px,.85fr)!important}
+}
+@media(max-width:900px){
+  body.ga-dashboard-mode .ga-shell{grid-template-columns:1fr!important}
+  body.ga-dashboard-mode .ga-sidebar{display:none!important}
+  body.ga-dashboard-mode .ga-mainpanel{padding:18px 14px}
+  body.ga-dashboard-mode .ga-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.ga-dashboard-mode .ga-grid{grid-template-columns:1fr!important}
+}
+@media(max-width:480px){
+  body.ga-dashboard-mode .ga-kpis{gap:9px!important}
+  body.ga-dashboard-mode .ga-mainpanel{padding:12px 10px}
+}
