@@ -29,7 +29,17 @@
 <p class="hint">Klik Ajukan untuk mengirim data dan menyiapkan PDF. Setelah diterima, tombol berubah menjadi Kirim PDF Pengajuan ke GA dan tombol Download PDF akan tersedia.</p></section>
 <p id="status" class="hint" aria-live="polite"></p>
 <section id="gaDashboardView" class="ga-view" hidden>
-  <div class="ga-top"><div><span class="ga-eyebrow">DSP · GENERAL AFFAIR</span><h2>GA Consumption Analytics</h2><p>Monitoring dan analisis pengajuan konsumsi</p></div><button id="backToForm" class="ga-back">← Kembali ke Formulir</button></div>
+  <div class="ga-shell">
+  <aside class="ga-sidebar">
+    <div class="ga-sidebrand"><img src="logo-dsp.png" alt=""><div><b>DSP</b><small>GENERAL AFFAIR</small></div></div>
+    <div class="ga-side-label">MENU UTAMA</div>
+    <div class="ga-side-link active">▦ <span>Dashboard</span></div>
+    <div class="ga-side-link">▤ <span>Rekap Konsumsi</span></div>
+    <div class="ga-side-link">▥ <span>Analisis Departemen</span></div>
+    <div class="ga-side-bottom"><small>PORTAL INTERNAL</small><button id="backToForm" class="ga-back">← Kembali ke Formulir</button></div>
+  </aside>
+  <div class="ga-mainpanel">
+    <div class="ga-top"><div><span class="ga-eyebrow">PT DUA SAMUDERA PERKASA · GENERAL AFFAIR</span><h2>Dashboard Pengelolaan Konsumsi</h2><p>Selamat datang, Administrator. Pantau rekap konsumsi operasional dalam satu tampilan.</p></div><div class="ga-user"><span class="ga-user-avatar">GA</span><div><b>Administrator GA</b><small>Admin Dashboard</small></div></div></div>
   <div class="ga-filters">
     <label>Tanggal <input id="gaDate" type="date" value="2026-12-14"></label>
     <label>Departemen <select id="gaDept"><option value="">Semua Departemen</option></select></label>
@@ -49,6 +59,8 @@
     <article class="ga-card ga-wide"><div class="ga-cardhead"><div><h3>Rekap Departemen</h3><p>Data yang tersimpan pada spreadsheet</p></div><button id="gaExport" class="ga-export">Unduh CSV</button></div><div class="ga-tablewrap"><table><thead><tr><th>Departemen</th><th>Keterangan</th><th>Total Porsi</th></tr></thead><tbody id="gaRows"><tr><td colspan="3">Pilih tanggal untuk memuat data.</td></tr></tbody></table></div></article>
   </div>
   <p class="ga-footnote">Dashboard GA · Data dibaca dari spreadsheet Request Konsumsi yang sama. Informasi mengikuti kolom yang tersedia pada sumber.</p>
+  </div>
+</div>
 </section>
 </main>
 <footer>DSP/F/GA/011 · Template asli perusahaan</footer>

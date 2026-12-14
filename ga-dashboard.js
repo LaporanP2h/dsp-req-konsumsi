@@ -16,8 +16,17 @@ function gaJsonp(params){
   });
 }
 function gaShowLogin(){ga$("gaLoginModal").hidden=false;ga$("gaPassword").value="";ga$("gaLoginError").textContent="";setTimeout(()=>ga$("gaPassword").focus(),80);}
-function gaOpenDashboard(){ga$("gaLoginModal").hidden=true;document.querySelector("main").style.display="none";ga$("gaDashboardView").hidden=false;gaLoadDashboard();}
-function gaBackForm(){ga$("gaDashboardView").hidden=true;document.querySelector("main").style.display="";window.scrollTo({top:0,behavior:"smooth"});}
+function gaOpenDashboard(){
+  ga$("gaLoginModal").hidden=true;
+  document.querySelectorAll("main > section:not(#gaDashboardView), main > #status").forEach(el=>el.hidden=true);
+  ga$("gaDashboardView").hidden=false;
+  gaLoadDashboard();
+}
+function gaBackForm(){
+  ga$("gaDashboardView").hidden=true;
+  document.querySelectorAll("main > section:not(#gaDashboardView), main > #status").forEach(el=>el.hidden=false);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
 async function gaLogin(){
   const btn=ga$("gaLogin"),password=ga$("gaPassword").value.trim();
   if(!password){ga$("gaLoginError").textContent="Masukkan sandi Admin.";return;}
@@ -79,7 +88,7 @@ function gaExportCSV(){
 }
 document.addEventListener("DOMContentLoaded",()=>{
   gaDepartments.forEach(d=>{const o=document.createElement("option");o.value=d;o.textContent=d;ga$("gaDept").appendChild(o);});
-  ga$("gaDate").value="2026-12-14";
+  ga$("gaDate").value=new Date().toISOString().slice(0,10);
   ga$("openGaDashboard").addEventListener("click",gaShowLogin);
   ga$("gaCancel").addEventListener("click",()=>ga$("gaLoginModal").hidden=true);
   ga$("gaLogin").addEventListener("click",gaLogin);
