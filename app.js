@@ -42,41 +42,72 @@ function calcTotals(){
   return t;
 }
 
-// Integrasi Google Spreadsheet DSP.
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw7hklFEehjfn1_8mlG14EdyCeihHAiv34ITbj2TqUs8BU_fp4bW2iQE6HN9rQqZBIt/exec";
-const GOOGLE_API_TOKEN = "DSP-KONSUMSI-2026-RAHASIA-01";
+// Integrasi backend DSP Request Konsumsi V24.
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw_TpB8_mAHVNVRxc-6RQ4ir1wUlHRr51OEWKVnKQ6_PBjgwSL_9gLft4T_tKNi7RSN/exec";
 
+// Pemetaan ke MASTER_DEPARTEMEN pada database V24.
+// Form INFRA/PROJECT dan lokasi turunannya memakai ID master yang berbeda.
+const DEPARTMENT_ID_MAP = {
+  "GA":"DEP-001", "HR":"DEP-002", "SHE":"DEP-003", "LOGISTIK":"DEP-004",
+  "OPERATIONAL":"DEP-005", "MOBILE PLANT":"DEP-006", "FIXED PLANT":"DEP-007",
+  "POWER PLANT":"DEP-008", "DREDGING":"DEP-015",
+  "INFRA DAN PROJECT":"DEP-009",
+  "INFRA DAN PROJECT RIWANG":"DEP-011",
+  "INFRA DAN PROJECT TABRU":"DEP-012",
+  "INFRA DAN PROJECT LORI":"DEP-013"
+};
+const V24_MEALS = ["Pagi", "Siang", "Sore", "Shift 2"];
 let submissionReady=false;
+let lastSubmissionId="";
+
 async function handleMainAction(){
   const btn=$("mainAction");
   if(submissionReady){ await sharePDF(); return; }
   const formId=$("form").value;
+  const departmentId=DEPARTMENT_ID_MAP[formId];
   const date=$("date").value;
   const roles=getRoles();
-  if(!date){ alert("Pilih tanggal pengajuan terlebih dahulu."); return; }
-  const [year,month,day]=date.split("-").map(Number);
-  if(year!==2026 || month!==12 || day<1 || day>31){ alert("Spreadsheet yang terhubung saat ini untuk periode Desember 2026."); return; }
+  if(!departmentId){ alert("Pemetaan departemen belum tersedia untuk "+formId+". Jangan kirim dulu; hubungi administrator."); return; }
+  if(!date){ alert("Pilih tanggal konsumsi terlebih dahulu."); return; }
   if(!$("author").value.trim()){ alert("Isi nama pengaju terlebih dahulu."); return; }
-  const roleData=roles.map((name,i)=>({
-    name,
-    kotak:[0,1,2,3].map(m=>Math.max(0,Math.floor(Number($(`v-${i}-${m*2}`).value)||0))),
-    bungkus:[0,1,2,3].map(m=>Math.max(0,Math.floor(Number($(`v-${i}-${m*2+1}`).value)||0)))
-  }));
-  const payload={token:GOOGLE_API_TOKEN,formId,date,author:$("author").value.trim(),roles:roleData};
-  btn.disabled=true; btn.textContent="Memproses…";
-  $("status").textContent="Mengirim data ke Spreadsheet dan membuat PDF…";
+
+  // Backend menyimpan satu record detail untuk setiap jabatan dan periode makan.
+  const items=[];
+  roles.forEach((name,i)=>{
+    V24_MEALS.forEach((meal,m)=>{
+      const kotak=Math.max(0,Math.floor(Number($("v-"+i+"-"+(m*2)).value)||0));
+      const bungkus=Math.max(0,Math.floor(Number($("v-"+i+"-"+(m*2+1)).value)||0));
+      if(kotak>0 || bungkus>0){
+        items.push({nama_jabatan:String(name||"").trim(),periode_makan:meal,jumlah_kotak:kotak,jumlah_bungkus:bungkus});
+      }
+    });
+  });
+  if(!items.length){ alert("Isi minimal satu jumlah konsumsi sebelum mengajukan."); return; }
+
+  const payload={
+    action:"submitRequest",
+    department_id:departmentId,
+    tanggal_konsumsi:date,
+    dibuat_oleh:$("author").value.trim(),
+    catatan_departemen:"",
+    items:items
+  };
+  btn.disabled=true; btn.textContent="Mengirim…";
+  $("status").textContent="Mengirim pengajuan ke database V24 dan menyiapkan PDF…";
   try{
+    // Apps Script ContentService lintas domain memakai no-cors; browser tidak dapat
+    // membaca body respons. Karena itu status simpan harus diverifikasi di Google Sheets.
     await fetch(GOOGLE_SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
     await makePDF();
     submissionReady=true;
-    btn.textContent="Kirim PDF Pengajuan ke GA";
+    btn.textContent="Bagikan PDF Pengajuan";
     $("downloadPdfAction").hidden=false;
-    $("status").textContent="Data pengajuan telah dikirim dan PDF sudah disiapkan. Periksa tab tujuan di Spreadsheet untuk memastikan data masuk.";
-    alert("Pengajuan diterima. PDF berhasil diproses.\n\nKlik tombol yang sama untuk mengirim PDF pengajuan ke GA melalui WhatsApp.");
+    $("status").textContent="Permintaan pengiriman sudah dikirim. PDF lokal siap. Verifikasi baris PENGAJUAN dan DETAIL_PENGAJUAN_VERSI di Google Sheets sebelum menganggap transaksi tersimpan.";
+    alert("Permintaan pengajuan sudah dikirim dan PDF disiapkan. Karena browser tidak dapat membaca balasan Apps Script pada mode no-cors, periksa tab PENGAJUAN dan DETAIL_PENGAJUAN_VERSI di Google Sheets untuk memastikan data benar-benar tersimpan.");
   }catch(err){
     btn.textContent="Ajukan";
-    $("status").textContent="Pengajuan belum selesai: "+err.message;
-    alert("Pengajuan gagal diproses: "+err.message);
+    $("status").textContent="Pengajuan/PDF gagal diproses: "+err.message;
+    alert("Proses gagal: "+err.message);
   }finally{btn.disabled=false;}
 }
 
