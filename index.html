@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#123c70"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="stylesheet" href="style.css"><title>DSP Request Konsumsi</title></head>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#123c70"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="stylesheet" href="style.css"><title>DSP Request Konsumsi V24</title></head>
 <body><header>
   <div class="header-card">
     <img class="dsp-logo" src="logo-dsp.png" alt="Logo PT Dua Samudera Perkasa">
@@ -8,13 +8,14 @@
   <div class="header-accent"><span></span><span></span><span></span></div>
 </header>
 <main>
-<section class="panel"><h2>Formulir Pengajuan</h2>
+<section id="departmentPicker" class="panel dept-picker"><h2>Pilih Departemen</h2><p class="hint">Pilih departemen untuk membuka formulir pengajuan konsumsi.</p><div id="departmentCards" class="department-cards"></div></section>
+<section class="panel request-panel" hidden><div class="form-heading"><button type="button" id="changeDepartment" class="light">← Ganti Departemen</button><span id="selectedDepartment" class="dept-pill"></span></div><h2>Formulir Pengajuan</h2>
 <label>Pilih formulir sesuai lembar yang digunakan<select id="form"></select></label>
-<label>Untuk Konsumsi Tanggal<input id="date" type="date"></label>
+<label>Tanggal pengajuan<input id="date" type="date"></label>
 <label>Nama pengaju <small>(akan diisi di dalam tanda kurung pada PDF asli)</small><input id="author" placeholder="Nama lengkap"></label>
-<div id="roleRows"></div><div class="totals" id="totals"></div></section>
-<section class="panel"><h2>Nama penerima</h2><div class="grid2" id="receivers"></div></section>
-<section class="panel"><h2>Tanda tangan</h2><p class="hint">Area tanda tangan dibuat ringkas agar goresan tetap rapi. Gunakan jari atau stylus; tanda tangan dapat dikosongkan jika akan ditandatangani manual.</p>
+<div id="roleRows"></div><button type="button" id="addRoleRow" class="light add-row">＋ Tambah baris jabatan</button><div class="totals" id="totals"></div></section>
+<section class="panel request-panel" hidden><h2>Nama penerima</h2><div class="grid2" id="receivers"></div></section>
+<section class="panel request-panel" hidden><h2>Tanda tangan</h2><p class="hint">Area tanda tangan dibuat ringkas agar goresan tetap rapi. Gunakan jari atau stylus; tanda tangan dapat dikosongkan jika akan ditandatangani manual.</p>
 <label>Tanda tangan pengaju<canvas id="sigAuthor" width="420" height="120"></canvas></label>
 <div class="sig-tools"><button class="light" type="button" data-import="sigAuthor">Tempel / Pilih Foto</button><button class="light" type="button" data-camera="sigAuthor">Ambil dari Kamera</button><button class="light" data-clear="sigAuthor" type="button">Hapus</button></div>
 <input class="sig-file" id="file-sigAuthor" type="file" accept="image/*" hidden>
@@ -22,7 +23,7 @@
 <div class="sig-tools"><button class="light" type="button" data-import="sigReceiver">Tempel / Pilih Foto</button><button class="light" type="button" data-camera="sigReceiver">Ambil dari Kamera</button><button class="light" data-clear="sigReceiver" type="button">Hapus</button></div>
 <input class="sig-file" id="file-sigReceiver" type="file" accept="image/*" hidden>
 <p class="hint">Foto tanda tangan di kertas putih akan diproses otomatis: latar putih/terang dibuat transparan dan area tanda tangan dipotong. Hasilnya tetap bisa dirapikan dengan menggambar langsung di kotak.</p></section>
-<section class="panel excel-panel"><h2>Integrasi Google Spreadsheet</h2>
+<section class="panel excel-panel request-panel" hidden><h2>Integrasi Google Spreadsheet</h2>
 <p class="hint">Setelah pengajuan, data dikirim ke Google Spreadsheet dan PDF formulir asli disiapkan untuk dibagikan melalui WhatsApp.</p>
 <button class="primary" id="mainAction" type="button">Ajukan</button>
 <button class="light" id="downloadPdfAction" type="button" hidden>Download PDF</button>
@@ -38,7 +39,7 @@
       <button class="ga-nav-item" data-page="rekap"><span>▤</span>Rekap Konsumsi</button>
       <button class="ga-nav-item" data-page="analisis"><span>▥</span>Analisis Departemen</button>
     </nav>
-    <div class="ga-sidebar-bottom"><div class="ga-sidebar-note">SISTEM OPERASIONAL<br>Pengelolaan Konsumsi DSP</div><button id="backToForm" class="ga-back">← Kembali ke Formulir</button><small>DSP GA DIGITAL · V22</small></div>
+    <div class="ga-sidebar-bottom"><div class="ga-sidebar-note">SISTEM OPERASIONAL<br>Pengelolaan Konsumsi DSP</div><button id="backToForm" class="ga-back">← Kembali ke Formulir</button><small>DSP GA DIGITAL · V24 PREVIEW</small></div>
   </aside>
   <div class="ga-workspace">
     <header class="ga-topbar">
@@ -50,10 +51,10 @@
       <div class="ga-filters"><label>Departemen<select id="gaDept"><option value="">Semua Departemen</option></select></label><button id="gaRefresh" class="ga-refresh">↻ Perbarui Data</button><span id="gaNotice" class="ga-notice">Menghubungkan ke spreadsheet...</span></div>
       <section class="ga-page active" id="page-dashboard">
         <div class="ga-kpis">
-          <article class="kpi-pink"><span class="kpi-icon">▣</span><div><b id="gaK1">—</b><strong>Departemen Mengajukan</strong><small>Memiliki data pada tanggal dipilih</small></div></article>
-          <article class="kpi-blue"><span class="kpi-icon">▱</span><div><b id="gaK3">—</b><strong>Total Porsi Diajukan</strong><small>Akumulasi seluruh slot makan</small></div></article>
-          <article class="kpi-purple"><span class="kpi-icon">▣</span><div><b>—</b><strong>Porsi Diterima Vendor</strong><small>Belum tersedia pada spreadsheet</small></div></article>
-          <article class="kpi-magenta"><span class="kpi-icon">◇</span><div><b>—</b><strong>Porsi Didistribusikan</strong><small>Belum tersedia pada spreadsheet</small></div></article>
+          <article class="kpi-pink"><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M9 10h6M9 14h6M9 18h3"/></svg></span><div><b id="gaK1">—</b><strong>Departemen Mengajukan</strong><small>Memiliki data pada tanggal dipilih</small></div></article>
+          <article class="kpi-blue"><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5 10h-13L4 10Z"/><path d="M8 10l4-6 4 6M8 14h8M9 17h.01M15 17h.01"/></svg></span><div><b id="gaK3">—</b><strong>Total Porsi Diajukan</strong><small>Akumulasi seluruh slot makan</small></div></article>
+          <article class="kpi-purple"><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M17 10v3h4"/></svg></span><div><b>—</b><strong>Porsi Diterima Vendor</strong><small>Belum tersedia pada spreadsheet</small></div></article>
+          <article class="kpi-magenta"><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.5 7.8 7.5 4.4 7.5-4.4M12 12.2V21"/></svg></span><div><b>—</b><strong>Porsi Didistribusikan</strong><small>Belum tersedia pada spreadsheet</small></div></article>
         </div>
         <div class="ga-dashboard-grid">
           <article class="ga-card ga-dept-card"><div class="ga-cardhead"><div><h3>Total Porsi per Departemen</h3><p>Pada tanggal terpilih</p></div><span class="ga-chip">HARIAN</span></div><div id="gaDeptBars" class="ga-bars"></div></article>

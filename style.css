@@ -222,3 +222,24 @@ body.ga-dashboard-mode #gaDashboardView[hidden]{display:none!important}
 @media(min-width:1500px){.ga-app{grid-template-columns:295px minmax(0,1fr)}.ga-content{padding-top:30px}.ga-dashboard-grid{grid-template-columns:1.15fr 1fr 1fr}.ga-card canvas{height:220px}.ga-kpis article{padding:20px}.ga-kpis b{font-size:31px}}
 @media(max-width:1050px){.ga-app{grid-template-columns:220px minmax(0,1fr)}.ga-dashboard-grid{grid-template-columns:1fr 1fr}.ga-dept-card{grid-row:span 1}.ga-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ga-sidebar{padding:18px 12px}}
 @media(max-width:760px){.ga-app{grid-template-columns:1fr}.ga-sidebar{position:relative;height:auto;min-height:0;padding:12px}.ga-brand{padding:0 4px 10px}.ga-brand img{width:40px;height:40px}.ga-nav{display:flex;gap:5px;overflow:auto;padding-top:10px}.ga-nav-caption,.ga-sidebar-bottom{display:none}.ga-nav-item{width:auto;white-space:nowrap;padding:9px 11px;font-size:10px}.ga-nav-item span{font-size:15px}.ga-topbar{height:auto;padding:10px;gap:8px}.ga-search{width:100%;padding:8px 10px}.ga-search kbd{display:none}.ga-account{padding:5px 7px}.ga-account small{display:none}.ga-content{padding:15px 10px}.ga-pagehead{align-items:flex-start;flex-direction:column}.ga-pagehead h2{font-size:22px}.ga-period{width:100%;justify-content:space-between}.ga-filters{flex-wrap:wrap}.ga-filters select{min-width:155px}.ga-notice{width:100%;margin:0}.ga-dashboard-grid,.ga-analysis-grid{grid-template-columns:1fr}.ga-kpis{gap:8px}.ga-kpis article{padding:12px 10px;gap:8px}.ga-kpis .kpi-icon{flex-basis:36px;height:36px;font-size:18px;border-radius:11px}.ga-kpis b{font-size:21px}.ga-kpis strong{font-size:9px}.ga-kpis small{font-size:7px}.ga-analysis-summary{grid-template-columns:1fr}.ga-section-intro{align-items:flex-start;gap:10px;flex-direction:column}}
+
+/* V23 polished dashboard KPI iconography */
+.ga-kpis .kpi-icon{width:52px;height:52px;flex:0 0 52px;border-radius:16px;display:grid;place-items:center;color:#fff}
+.ga-kpis .kpi-icon svg{width:25px;height:25px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ga-kpis .kpi-pink .kpi-icon{background:linear-gradient(145deg,#f45db6,#d92d98);box-shadow:0 7px 16px #d92d9838}
+.ga-kpis .kpi-blue .kpi-icon{background:linear-gradient(145deg,#75b8ff,#477de9);box-shadow:0 7px 16px #477de938}
+.ga-kpis .kpi-purple .kpi-icon{background:linear-gradient(145deg,#c77bf0,#8c58d7);box-shadow:0 7px 16px #8c58d738}
+.ga-kpis .kpi-magenta .kpi-icon{background:linear-gradient(145deg,#ee75d1,#b94dc0);box-shadow:0 7px 16px #b94dc038}
+@media(max-width:760px){.ga-kpis .kpi-icon{width:40px;height:40px;flex-basis:40px;border-radius:12px}.ga-kpis .kpi-icon svg{width:21px;height:21px}}
+
+/* V24 department-first request flow */
+.dept-picker{background:linear-gradient(145deg,#fff 0%,#f4f8fc 100%)}
+.department-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}
+.department-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:112px;padding:15px;border:1px solid #dce6ef;border-radius:15px;background:linear-gradient(145deg,#fff,#f8f2f7);color:#183e62;text-align:left;cursor:pointer;box-shadow:0 5px 14px #153c5b0d;transition:transform .15s,border-color .15s}
+.department-card:active{transform:scale(.98)}.department-card:hover{border-color:#d99ab8}
+.department-card strong{font-size:13px;line-height:1.25}.department-card small{font-size:10px;color:#8c5b78}.dept-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#eaf3fa;color:#1c6796;font-size:18px}
+.form-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.form-heading .light{margin:0}.dept-pill{padding:7px 11px;border-radius:20px;background:#eaf3fa;color:#174b78;font-size:11px;font-weight:850}
+.add-row{width:100%;border:1px dashed #d59ab7;background:#fff7fb;margin:8px 0 13px;min-height:43px}
+.extra-role-name{display:inline-block;max-width:100%;min-height:34px;margin:0 0 8px;font-size:13px;font-weight:750}
+.request-panel[hidden]{display:none!important}
+@media(min-width:560px){.department-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}

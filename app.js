@@ -1,11 +1,15 @@
 const $=id=>document.getElementById(id);
-let master, lastPdfBlob=null, lastPdfName="";
+let master, lastPdfBlob=null, lastPdfName="", extraRoles=[];
 const mealNames=["Pagi","Siang","Sore","Shift 2"], kinds=["Kotak","Bungkus"];
 async function init(){
   master=await (await fetch("master.json")).json();
   $("form").innerHTML=master.forms.map(f=>`<option value="${f.id}">${f.label}</option>`).join("");
+  $("departmentCards").innerHTML=master.forms.map(f=>`<button type="button" class="department-card" data-dept="${f.id}"><span class="dept-icon">▦</span><strong>${f.label}</strong><small>Buka formulir →</small></button>`).join("");
+  document.querySelectorAll("[data-dept]").forEach(b=>b.onclick=()=>selectDepartment(b.dataset.dept));
+  $("changeDepartment").onclick=()=>{document.querySelectorAll(".request-panel").forEach(x=>x.hidden=true);$("departmentPicker").hidden=false;$("status").textContent="Pilih departemen untuk melanjutkan.";};
+  $("addRoleRow").onclick=()=>{extraRoles.push(`JABATAN TAMBAHAN ${extraRoles.length+1}`);renderRoles();};
   $("date").value=new Date().toISOString().slice(0,10);
-  $("form").onchange=renderRoles; renderRoles(); renderReceivers();
+  $("form").onchange=()=>{extraRoles=[];renderRoles();}; renderRoles(); renderReceivers();
   document.querySelectorAll("[data-clear]").forEach(b=>b.onclick=()=>clearSig(b.dataset.clear));
   document.querySelectorAll("[data-import]").forEach(b=>b.onclick=()=>pasteOrChoose(b.dataset.import));
   document.querySelectorAll("[data-camera]").forEach(b=>b.onclick=()=>{const input=$("file-"+b.dataset.camera);input.setAttribute("capture","environment");input.click();});
@@ -14,16 +18,24 @@ async function init(){
   $("mainAction").onclick=handleMainAction;
   $("downloadPdfAction").onclick=downloadPDF;
 }
+function selectDepartment(id){
+  $("form").value=id;extraRoles=[];$("departmentPicker").hidden=true;
+  document.querySelectorAll(".request-panel").forEach(x=>x.hidden=false);
+  const label=master.forms.find(f=>f.id===id)?.label||id;$("selectedDepartment").textContent=label;
+  renderRoles();renderReceivers();window.scrollTo({top:0,behavior:"smooth"});
+}
+function getRoles(){const id=$("form").value;return [...(master.departments[id]||master.departments["INFRA DAN PROJECT"]||[]),...extraRoles];}
 function renderRoles(){
-  const id=$("form").value, roles=master.departments[id]||master.departments["INFRA DAN PROJECT"];
-  $("roleRows").innerHTML=roles.map((r,i)=>`<div class="role"><strong>${i+1}. ${r}</strong><div class="mealgrid">${mealNames.flatMap((m,mi)=>kinds.map((k,ki)=>`<label>${m} ${k}<input type="number" min="0" step="1" value="" id="v-${i}-${mi*2+ki}" placeholder="0" inputmode="numeric"></label>`)).join("")}</div></div>`).join("");
+  const roles=getRoles();
+  $("roleRows").innerHTML=roles.map((r,i)=>`<div class="role"><strong>${i+1}. ${i<(master.departments[$("form").value]||[]).length?r:`<input class="extra-role-name" data-extra="${i-(master.departments[$("form").value]||[]).length}" value="${r}" aria-label="Nama jabatan tambahan" placeholder="Nama jabatan">`}</strong><div class="mealgrid">${mealNames.flatMap((m,mi)=>kinds.map((k,ki)=>`<label>${m} ${k}<input type="number" min="0" step="1" value="" id="v-${i}-${mi*2+ki}" placeholder="0" inputmode="numeric"></label>`)).join("")}</div></div>`).join("");
+  $("roleRows").querySelectorAll(".extra-role-name").forEach(x=>x.addEventListener("input",()=>{const n=Number(x.dataset.extra);extraRoles[n]=x.value;}));
   $("roleRows").querySelectorAll("input").forEach(x=>x.addEventListener("input",calcTotals)); calcTotals();
 }
 function renderReceivers(){
   $("receivers").innerHTML=["Pagi","Siang","Malam","Shift 2"].map((n,i)=>`<label>Diterima oleh — ${n}<input id="receiver${i}" placeholder="Nama penerima"></label>`).join("");
 }
 function calcTotals(){
-  const roles=master.departments[$("form").value]||[];
+  const roles=getRoles();
   let t=Array(8).fill(0);
   roles.forEach((r,i)=>{for(let j=0;j<8;j++)t[j]+=Math.max(0,Math.floor(Number($(`v-${i}-${j}`).value)||0));});
   $("totals").textContent=mealNames.map((m,i)=>`${m}: Kotak ${t[i*2]} · Bungkus ${t[i*2+1]} · Total ${t[i*2]+t[i*2+1]}`).join(" | ");
@@ -40,8 +52,10 @@ async function handleMainAction(){
   if(submissionReady){ await sharePDF(); return; }
   const formId=$("form").value;
   const date=$("date").value;
-  const roles=master.departments[formId]||master.departments["INFRA DAN PROJECT"]||[];
-  if(!date){ alert("Pilih tanggal konsumsi terlebih dahulu."); return; }
+  const roles=getRoles();
+  if(!date){ alert("Pilih tanggal pengajuan terlebih dahulu."); return; }
+  const [year,month,day]=date.split("-").map(Number);
+  if(year!==2026 || month!==12 || day<1 || day>31){ alert("Spreadsheet yang terhubung saat ini untuk periode Desember 2026."); return; }
   if(!$("author").value.trim()){ alert("Isi nama pengaju terlebih dahulu."); return; }
   const roleData=roles.map((name,i)=>({
     name,
@@ -132,13 +146,13 @@ async function makePDF(){
     if(value===null||value===undefined||value==="")return;
     page.drawText(String(value),{x,y:792-top-size,size,font:strong?bold:font,color:PDFLib.rgb(0,0,0)});
   };
-  const totals=calcTotals(), roles=master.departments[form.id]||[];
+  const totals=calcTotals(), roles=getRoles(), baseRoles=master.departments[form.id]||[];
   // Role names are already printed on the source form. Only enter numeric values.
   // Source form table rows start at top 236.4pt with 13.85pt spacing.
   const rowTop=236.4,rowHeight=13.85;
   // Horizontal centers measured from the original letter-size PDF.
   const colX=[260.5,305.5,349.5,394.5,438.5,483.5,527.5,572.5];
-  for(let i=0;i<Math.min(roles.length,23);i++){
+  for(let i=0;i<Math.min(baseRoles.length,23);i++){
     for(let j=0;j<8;j++){
       const v=Math.max(0,Math.floor(Number($(`v-${i}-${j}`).value)||0));
       if(v)text(v,colX[j]-3,rowTop+i*rowHeight,7,true);
@@ -188,6 +202,21 @@ async function makePDF(){
   await embedTrimmedSignature($("sigAuthor"),{x:8,y:63,width:76,height:38});
   // Receiver signature stays compact within its designated receiver block.
   await embedTrimmedSignature($("sigReceiver"),{x:252,y:54,width:300,height:28});
+  // Additional roles are retained in a clearly marked addendum page instead of being omitted from the original pre-printed template.
+  const baseRoleCount=(master.departments[form.id]||[]).length;
+  if(roles.length>baseRoleCount){
+    const addPage=pdf.addPage([612,792]);
+    addPage.drawText("DSP REQUEST KONSUMSI — LAMPIRAN JABATAN TAMBAHAN",{x:38,y:748,size:13,font:bold,color:PDFLib.rgb(.07,.22,.38)});
+    addPage.drawText(`Departemen: ${form.label}    Tanggal: ${date}    Pengaju: ${$("author").value.trim()}`,{x:38,y:724,size:9,font});
+    addPage.drawText("Jabatan",{x:42,y:690,size:9,font:bold});
+    mealNames.forEach((m,i)=>addPage.drawText(m,{x:210+i*88,y:690,size:8,font:bold}));
+    addPage.drawText("Kotak / Bungkus",{x:210,y:676,size:7,font});
+    roles.slice(baseRoleCount).forEach((name,ri)=>{
+      const y=650-ri*24;addPage.drawText(String(name).slice(0,28),{x:42,y,size:8,font});
+      for(let m=0;m<4;m++){const k=Math.max(0,Math.floor(Number($(`v-${baseRoleCount+ri}-${m*2}`).value)||0));const b=Math.max(0,Math.floor(Number($(`v-${baseRoleCount+ri}-${m*2+1}`).value)||0));addPage.drawText(`${k} / ${b}`,{x:210+m*88,y,size:8,font});}
+    });
+    addPage.drawText("Lampiran ini merupakan bagian dari dokumen pengajuan konsumsi DSP.",{x:38,y:45,size:8,font,color:PDFLib.rgb(.35,.4,.46)});
+  }
   lastPdfBytes=await pdf.save();
   lastPdfBlob=new Blob([lastPdfBytes],{type:"application/pdf"});
   const safe=form.id.replaceAll(" ","_");
