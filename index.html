@@ -1,173 +1,55 @@
 <!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#26364d">
-<title>DSP Request Konsumsi — GA Analytics</title>
-<style>
-:root{--bg:#f3f5f9;--panel:rgba(255,255,255,.78);--ink:#202b3c;--muted:#718096;--pink:#c65b9e;--pink2:#e89ac8;--purple:#8874bd;--blue:#6687b9;--green:#4d9b7e;--amber:#c9954c;--red:#c96a78;--line:#e3e8f0;--shadow:0 12px 35px rgba(31,45,69,.09);--radius:20px}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#f8e6f1 0,transparent 30%),linear-gradient(135deg,#f3f5f9,#edf1f7 55%,#f7f1f6);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
-button,input,select{font:inherit}.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}.sidebar{padding:22px 16px;background:linear-gradient(160deg,#243247,#35445d);border-right:1px solid rgba(255,255,255,.65);display:flex;flex-direction:column;gap:24px}.brand{display:flex;gap:12px;align-items:center;padding:8px 10px 20px;border-bottom:1px solid #ffffff66}.brandmark{width:44px;height:44px;border-radius:15px;background:linear-gradient(135deg,#f6d8e9,#e9dff8);display:grid;place-items:center;color:#8b477e;font-size:23px;font-weight:900}.brand strong{display:block;font-size:14px;color:#fff}.brand small{font-size:10px;color:#c3ccda}.nav{display:grid;gap:8px}.nav a{color:#dce3ed;text-decoration:none;padding:12px 13px;border-radius:13px;font-size:13px;font-weight:650;display:flex;gap:12px;align-items:center}.nav a.active,.nav a:hover{background:linear-gradient(100deg,#d56aa9,#a85eaa);box-shadow:0 7px 18px #9d397244}.nav .ico{width:20px;text-align:center;font-size:17px}.sidefoot{margin-top:auto;color:#dce3ed;text-align:center;font-size:11px;line-height:1.7}.sidefoot b{font-size:18px;display:block}.main{min-width:0;padding:18px 24px 34px}.topbar{height:58px;display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:24px}.search{flex:1;max-width:650px;background:#ffffffc9;border:1px solid #fff;border-radius:18px;padding:13px 17px;color:#806f86;font-size:13px;box-shadow:var(--shadow)}.profile{display:flex;align-items:center;gap:10px;background:#ffffffa8;border:1px solid #fff;border-radius:16px;padding:8px 13px;font-size:12px}.avatar{width:34px;height:34px;border-radius:50%;background:#e9c5e2;display:grid;place-items:center;font-size:18px}.eyebrow{font-size:10px;letter-spacing:2px;color:#9b588c;font-weight:800}.heading{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:18px}.heading h1{font-size:27px;margin:5px 0 4px;letter-spacing:-.7px}.heading p{margin:0;color:var(--muted);font-size:13px}.period{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.field{border:1px solid #fff;background:#ffffffc9;border-radius:12px;padding:10px 12px;color:#57465d;box-shadow:0 5px 16px #754d7510}.field label{font-size:10px;color:var(--muted);display:block;margin-bottom:4px}.field input,.field select{border:0;outline:0;background:transparent;color:var(--ink);font-weight:650;min-width:110px}.btn{border:0;border-radius:12px;background:linear-gradient(110deg,#dc64aa,#ad69c8);color:#fff;font-weight:750;padding:12px 16px;cursor:pointer;box-shadow:0 7px 17px #b54d9435}.btn.secondary{background:#fff;color:#8c4d83;border:1px solid #ead7e9;box-shadow:none}.grid{display:grid;gap:14px}.kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:15px}.card{background:linear-gradient(135deg,rgba(255,255,255,.88),rgba(250,235,246,.78));border:1px solid rgba(255,255,255,.95);border-radius:var(--radius);box-shadow:var(--shadow);padding:17px;backdrop-filter:blur(16px);min-width:0}.kpi{display:flex;align-items:center;gap:13px}.kicon{width:47px;height:47px;border-radius:16px;display:grid;place-items:center;font-size:21px}.kpi .value{font-size:27px;font-weight:850;letter-spacing:-1px}.kpi .label{font-size:11px;color:var(--muted);margin-top:3px}.pink{background:#fbe0f0;color:#ca4d99}.purple{background:#e9e2fc;color:#8c70d1}.blue{background:#e0eafa;color:#6e93dc}.green{background:#dff3eb;color:#4b9e7d}.amber{background:#faeddc;color:#c48b3d}.red{background:#f9e1e6;color:#cb6476}.charts{grid-template-columns:1.35fr 1fr 1fr;margin-bottom:15px}.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.cardhead h3{margin:0;font-size:14px}.sub{font-size:11px;color:var(--muted)}.chartbox{height:220px;position:relative}.chartbox canvas{width:100%;height:100%}.lower{grid-template-columns:1.05fr 1.3fr 1fr}.barlist{display:grid;gap:12px}.barrow{display:grid;grid-template-columns:104px 1fr 38px;gap:8px;align-items:center;font-size:11px}.track{height:9px;border-radius:20px;background:#eee3ef;overflow:hidden}.fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#b18be1,#e66eaf)}.statuslist{display:grid;gap:12px}.statusrow{display:flex;justify-content:space-between;align-items:center;font-size:12px}.pill{font-size:10px;border-radius:20px;padding:5px 9px;background:#f2e8f2;color:#75536f;font-weight:750}.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}.table th{text-align:left;color:#806d82;background:#f3e8f3;padding:11px 10px}.table td{padding:11px 10px;border-bottom:1px solid #eee4ef}.empty{text-align:center;color:var(--muted);padding:30px!important}.footer{font-size:10px;color:#9b8a9d;margin-top:18px}.mobile-nav{display:none}.notice{padding:11px 14px;border-radius:12px;background:#fff7e8;color:#8c642b;border:1px solid #f3dfb9;font-size:12px;margin-bottom:14px}.error{background:#fff0f1;color:#a23f53;border-color:#f2cbd2}.loading{opacity:.6;pointer-events:none}
-
-.loginveil{position:fixed;inset:0;z-index:50;background:rgba(20,29,44,.58);backdrop-filter:blur(12px);display:grid;place-items:center;padding:20px}
-.loginbox{width:min(420px,100%);background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(250,232,244,.94));border:1px solid #fff;border-radius:25px;padding:28px;box-shadow:0 25px 80px #17203355}
-.loginbrand{width:54px;height:54px;border-radius:17px;background:linear-gradient(135deg,#f3d4e8,#e4dcf6);display:grid;place-items:center;color:#8d4b81;font-weight:900;margin-bottom:18px}
-.loginbox h2{margin:0 0 7px;font-size:22px}.loginbox p{margin:0 0 20px;color:#718096;font-size:13px;line-height:1.6}
-.loginbox input{width:100%;padding:14px;border:1px solid #e4dce8;border-radius:12px;background:#fff;margin-bottom:12px;outline:none}
-.loginbox input:focus{border-color:#ce7bb0;box-shadow:0 0 0 3px #d977b022}
-.loginbox .btn{width:100%}.loginerr{color:#b4475b;font-size:12px;min-height:18px;margin:0 0 8px}
-
-@media(max-width:1100px){.app{grid-template-columns:210px 1fr}.charts{grid-template-columns:1fr 1fr}.charts .wide{grid-column:span 2}.lower{grid-template-columns:1fr 1fr}.lower .wide{grid-column:span 2}.kpis{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:720px){.app{display:block}.sidebar{display:none}.main{padding:12px 12px 90px}.topbar{height:48px;margin-bottom:18px}.search{font-size:11px;padding:11px}.profile{padding:6px 8px}.profile .ptext{display:none}.heading{display:block}.heading h1{font-size:23px}.period{margin-top:14px}.period .field{flex:1;min-width:calc(50% - 5px)}.period .field input,.period .field select{width:100%;min-width:0}.kpis{gap:9px}.card{padding:13px;border-radius:17px}.kpi{gap:9px}.kicon{width:39px;height:39px;border-radius:13px;font-size:18px}.kpi .value{font-size:22px}.kpi .label{font-size:10px}.charts,.lower{grid-template-columns:1fr}.charts .wide,.lower .wide{grid-column:auto}.chartbox{height:190px}.barrow{grid-template-columns:90px 1fr 32px}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#f9eff9ed;backdrop-filter:blur(18px);border-top:1px solid #fff;justify-content:space-around;padding:10px 5px calc(10px + env(safe-area-inset-bottom));z-index:10}.mobile-nav a{font-size:10px;color:#785b7b;text-decoration:none;text-align:center}.mobile-nav span{display:block;font-size:18px;margin-bottom:3px}.footer{padding-bottom:10px}}
-</style>
-</head>
-<body>
-<div class="loginveil" id="loginVeil">
-  <div class="loginbox">
-    <div class="loginbrand">DSP</div>
-    <div class="eyebrow">GENERAL AFFAIR · RESTRICTED ACCESS</div>
-    <h2>Dashboard Konsumsi</h2>
-    <p>Masukkan kode Admin untuk membuka analitik Request Konsumsi. Formulir pengajuan tetap dapat diakses melalui aplikasi formulir utama.</p>
-    <input id="adminCode" type="password" autocomplete="current-password" placeholder="Masukkan kode Admin">
-    <div class="loginerr" id="loginError"></div>
-    <button class="btn" id="loginBtn">Buka Dashboard</button>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#123c70"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="stylesheet" href="style.css"><title>DSP Request Konsumsi</title></head>
+<body><header>
+  <div class="header-card">
+    <img class="dsp-logo" src="logo-dsp.png" alt="Logo PT Dua Samudera Perkasa">
+    <div class="brand-copy"><span class="eyebrow">PT DUA SAMUDERA PERKASA</span><h1>Pengajuan Konsumsi</h1><p>Digital Request · General Affair</p></div><button id="openGaDashboard" class="ga-entry" type="button">⌁ Dashboard GA</button>
   </div>
-</div>
-<div class="app" id="dashboardApp" style="display:none">
-<aside class="sidebar">
-  <div class="brand"><div class="brandmark">DSP</div><div><strong>REQUEST KONSUMSI</strong><small>PT DUA SAMUDERA PERKASA</small></div></div>
-  <nav class="nav">
-    <a class="active" href="#dashboard"><span class="ico">⌂</span>Dashboard GA</a>
-    <a href="#permintaan"><span class="ico">▤</span>Data Permintaan</a>
-    <a href="#analitik"><span class="ico">▥</span>Analitik Konsumsi</a>
-    <a href="#laporan"><span class="ico">▧</span>Laporan & Export</a>
-    <a href="#pengaturan"><span class="ico">⚙</span>Pengaturan</a>
-  </nav>
-  <div class="sidefoot"><b>DSP GA</b>Request Konsumsi<br>Management Analytics<br>V1.0.0</div>
-</aside>
-<main class="main" id="dashboard">
-  <div class="topbar"><div class="search">⌕ &nbsp; Dashboard analitik permintaan konsumsi</div><div class="profile"><div class="avatar">♙</div><div class="ptext"><b>GA Dashboard</b><br><span class="sub">Akses terbatas GA</span></div></div></div>
-  <div class="heading">
-    <div><div class="eyebrow">GENERAL AFFAIR · DSP</div><h1>Dashboard Request Konsumsi</h1><p>Monitoring, analisis, dan rekap pengajuan konsumsi seluruh departemen.</p></div>
-    <div class="period">
-      <div class="field"><label>Tanggal konsumsi</label><input id="dateFilter" type="date"></div>
-      <div class="field"><label>Departemen</label><select id="deptFilter"><option value="">Semua Departemen</option></select></div>
-      <button class="btn" id="refreshBtn">↻ Refresh</button>
-    </div>
+  <div class="header-accent"><span></span><span></span><span></span></div>
+</header>
+<main>
+<section class="panel"><h2>Formulir Pengajuan</h2>
+<label>Pilih formulir sesuai lembar yang digunakan<select id="form"></select></label>
+<label>Tanggal pengajuan<input id="date" type="date"></label>
+<label>Nama pengaju <small>(akan diisi di dalam tanda kurung pada PDF asli)</small><input id="author" placeholder="Nama lengkap"></label>
+<div id="roleRows"></div><div class="totals" id="totals"></div></section>
+<section class="panel"><h2>Nama penerima</h2><div class="grid2" id="receivers"></div></section>
+<section class="panel"><h2>Tanda tangan</h2><p class="hint">Area tanda tangan dibuat ringkas agar goresan tetap rapi. Gunakan jari atau stylus; tanda tangan dapat dikosongkan jika akan ditandatangani manual.</p>
+<label>Tanda tangan pengaju<canvas id="sigAuthor" width="420" height="120"></canvas></label>
+<div class="sig-tools"><button class="light" type="button" data-import="sigAuthor">Tempel / Pilih Foto</button><button class="light" type="button" data-camera="sigAuthor">Ambil dari Kamera</button><button class="light" data-clear="sigAuthor" type="button">Hapus</button></div>
+<input class="sig-file" id="file-sigAuthor" type="file" accept="image/*" hidden>
+<label>Tanda tangan penerima<canvas id="sigReceiver" width="420" height="120"></canvas></label>
+<div class="sig-tools"><button class="light" type="button" data-import="sigReceiver">Tempel / Pilih Foto</button><button class="light" type="button" data-camera="sigReceiver">Ambil dari Kamera</button><button class="light" data-clear="sigReceiver" type="button">Hapus</button></div>
+<input class="sig-file" id="file-sigReceiver" type="file" accept="image/*" hidden>
+<p class="hint">Foto tanda tangan di kertas putih akan diproses otomatis: latar putih/terang dibuat transparan dan area tanda tangan dipotong. Hasilnya tetap bisa dirapikan dengan menggambar langsung di kotak.</p></section>
+<section class="panel excel-panel"><h2>Integrasi Google Spreadsheet</h2>
+<p class="hint">Setelah pengajuan, data dikirim ke Google Spreadsheet dan PDF formulir asli disiapkan untuk dibagikan melalui WhatsApp.</p>
+<button class="primary" id="mainAction" type="button">Ajukan</button>
+<button class="light" id="downloadPdfAction" type="button" hidden>Download PDF</button>
+<p class="hint">Klik Ajukan untuk mengirim data dan menyiapkan PDF. Setelah diterima, tombol berubah menjadi Kirim PDF Pengajuan ke GA dan tombol Download PDF akan tersedia.</p></section>
+<p id="status" class="hint" aria-live="polite"></p>
+<section id="gaDashboardView" class="ga-view" hidden>
+  <div class="ga-top"><div><span class="ga-eyebrow">DSP · GENERAL AFFAIR</span><h2>GA Consumption Analytics</h2><p>Monitoring dan analisis pengajuan konsumsi</p></div><button id="backToForm" class="ga-back">← Kembali ke Formulir</button></div>
+  <div class="ga-filters">
+    <label>Tanggal <input id="gaDate" type="date" value="2026-12-14"></label>
+    <label>Departemen <select id="gaDept"><option value="">Semua Departemen</option></select></label>
+    <button id="gaRefresh" class="ga-refresh">↻ Perbarui</button>
   </div>
-  <div id="notice" class="notice">Dashboard menunggu koneksi data. Setelah endpoint backend dipasang, angka dan grafik akan mengikuti spreadsheet aktif.</div>
-  <section class="grid kpis">
-    <div class="card kpi"><div class="kicon pink">▤</div><div><div class="value" id="kRequests">—</div><div class="label">Departemen Terisi (Tanggal)</div></div></div>
-    <div class="card kpi"><div class="kicon amber">◷</div><div><div class="value" id="kPending">—</div><div class="label">Jabatan Terisi (Tanggal)</div></div></div>
-    <div class="card kpi"><div class="kicon green">✓</div><div><div class="value" id="kApproved">—</div><div class="label">Total Porsi Bulan Ini</div></div></div>
-    <div class="card kpi"><div class="kicon purple">▣</div><div><div class="value" id="kPortions">—</div><div class="label">Total Porsi</div></div></div>
-  </section>
-  <section class="grid charts" id="analitik">
-    <div class="card wide"><div class="cardhead"><h3>▥ Tren Permintaan Harian</h3><span class="pill" id="dailyLabel">Desember 2026 · sesuai filter departemen</span></div><div class="chartbox"><canvas id="dailyChart"></canvas></div></div>
-    <div class="card"><div class="cardhead"><h3>◉ Distribusi Slot Konsumsi</h3></div><div class="chartbox"><canvas id="mealChart"></canvas></div></div>
-    <div class="card"><div class="cardhead"><h3>▥ Konsumsi per Departemen</h3></div><div class="chartbox"><canvas id="statusChart"></canvas></div></div>
-    <div class="card wide"><div class="cardhead"><h3>▥ Total Konsumsi Bulan Aktif</h3><span class="pill">Tahun terpilih</span></div><div class="chartbox"><canvas id="monthlyChart"></canvas></div></div>
-  </section>
-  <section class="grid lower">
-    <div class="card"><div class="cardhead"><h3>Departemen Terbanyak</h3><span class="sub">Berdasarkan porsi</span></div><div class="barlist" id="deptBars"><div class="empty">Belum ada data</div></div></div>
-    <div class="card wide"><div class="cardhead"><h3>Rekap Departemen pada Tanggal Terpilih</h3><span class="sub">Tanggal konsumsi terpilih</span></div><div class="tablewrap"><table class="table"><thead><tr><th>Departemen</th><th>Catatan</th><th>Total Porsi</th></tr></thead><tbody id="requestRows"><tr><td colspan="3" class="empty">Belum ada data untuk tanggal ini.</td></tr></tbody></table></div></div>
-    <div class="card"><div class="cardhead"><h3>Ringkasan Periode</h3></div><div class="statuslist" id="summaryList"><div class="statusrow"><span>Periode</span><b>—</b></div></div></div>
-  </section>
-  <section class="card" id="laporan" style="margin-top:15px"><div class="cardhead"><h3>Rekap Konsumsi Periode</h3><button class="btn secondary" id="csvBtn">⇩ Export CSV</button></div><div class="tablewrap"><table class="table"><thead><tr><th>Slot pada Spreadsheet</th><th>Total Porsi</th></tr></thead><tbody id="mealBreakdown"><tr><td colspan="2" class="empty">Data belum tersedia.</td></tr></tbody></table></div></section>
-  <div class="footer">DSP REQUEST KONSUMSI · GENERAL AFFAIR · Data ditarik dari spreadsheet pengajuan yang sama.</div>
+  <div id="gaNotice" class="ga-notice">Dashboard siap memuat data.</div>
+  <div class="ga-kpis">
+    <article><span>Departemen terisi</span><b id="gaK1">—</b><small>Pada tanggal terpilih</small></article>
+    <article><span>Jabatan terisi</span><b id="gaK2">—</b><small>Memiliki data konsumsi</small></article>
+    <article><span>Total porsi hari ini</span><b id="gaK3">—</b><small>Seluruh slot makan</small></article>
+    <article><span>Total porsi bulan ini</span><b id="gaK4">—</b><small>Periode Desember 2026</small></article>
+  </div>
+  <div class="ga-grid">
+    <article class="ga-card ga-wide"><div class="ga-cardhead"><div><h3>Tren Konsumsi Harian</h3><p>Total porsi per tanggal</p></div><span class="ga-tag">Harian</span></div><canvas id="gaDailyChart"></canvas></article>
+    <article class="ga-card"><div class="ga-cardhead"><div><h3>Distribusi Slot Makan</h3><p>Pagi · Siang · Sore · Shift 2</p></div></div><canvas id="gaMealChart"></canvas><div id="gaMealLegend" class="ga-legend"></div></article>
+    <article class="ga-card"><div class="ga-cardhead"><div><h3>Perbandingan Departemen</h3><p>Total porsi pada tanggal terpilih</p></div></div><div id="gaDeptBars" class="ga-bars"></div></article>
+    <article class="ga-card ga-wide"><div class="ga-cardhead"><div><h3>Rekap Departemen</h3><p>Data yang tersimpan pada spreadsheet</p></div><button id="gaExport" class="ga-export">Unduh CSV</button></div><div class="ga-tablewrap"><table><thead><tr><th>Departemen</th><th>Keterangan</th><th>Total Porsi</th></tr></thead><tbody id="gaRows"><tr><td colspan="3">Pilih tanggal untuk memuat data.</td></tr></tbody></table></div></article>
+  </div>
+  <p class="ga-footnote">Dashboard GA · Data dibaca dari spreadsheet Request Konsumsi yang sama. Informasi mengikuti kolom yang tersedia pada sumber.</p>
+</section>
 </main>
-</div>
-<nav class="mobile-nav"><a href="#dashboard"><span>⌂</span>Dashboard</a><a href="#permintaan"><span>▤</span>Permintaan</a><a href="#analitik"><span>▥</span>Analitik</a><a href="#laporan"><span>▧</span>Laporan</a></nav>
-<script>
-/*
-  CONFIGURATION:
-  Set API_URL to your existing DSP Request Konsumsi Apps Script Web App URL.
-  The backend must expose action=gaDashboard and return the schema described in README.
-*/
-const API_URL = "https://script.google.com/macros/s/AKfycbw7hklFEehjfn1_8mlG14EdyCeihHAiv34ITbj2TqUs8BU_fp4bW2iQE6HN9rQqZBIt/exec";
-const DEPARTMENTS = ["GA","HR","SHE","LOGISTIK","OPERATIONAL","MOBILE PLANT","FIXED PLANT","POWER PLANT","INFRA DAN PROJECT","INFRA DAN PROJECT RIWANG","INFRA DAN PROJECT TABRU","INFRA DAN PROJECT LORI"];
-const $ = id => document.getElementById(id);
-let dashboardData = null;
-let charts = {};
-let adminToken = "";
-const fmt = n => Number(n||0).toLocaleString("id-ID");
-const today = new Date();
-$("dateFilter").value = new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
-DEPARTMENTS.forEach(d=>{const o=document.createElement("option");o.value=d;o.textContent=d;$("deptFilter").appendChild(o)});
-function drawChart(id,type,labels,datasets){
-  const c=$(id),ctx=c.getContext("2d"),w=c.clientWidth,h=c.clientHeight,dpr=window.devicePixelRatio||1;
-  c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
-  const pad={l:35,r:12,t:16,b:30},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;
-  const vals=datasets[0]?.data||[],max=Math.max(5,...vals)*1.18;
-  ctx.font="10px system-ui";ctx.fillStyle="#8a788c";ctx.strokeStyle="#eee4ef";ctx.lineWidth=1;
-  for(let i=0;i<5;i++){let y=pad.t+ch*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText(Math.round(max*(1-i/4)),3,y+3)}
-  const x=i=>pad.l+(labels.length<2?cw/2:i*cw/(labels.length-1)),y=v=>pad.t+ch-(v/max)*ch;
-  if(type==="line"){
-    ctx.beginPath();vals.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.strokeStyle="#d65ca5";ctx.lineWidth=3;ctx.stroke();
-    vals.forEach((v,i)=>{ctx.beginPath();ctx.arc(x(i),y(v),3.5,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();ctx.strokeStyle="#c64f9b";ctx.lineWidth=2;ctx.stroke()});
-  }else{
-    const bw=Math.min(24,cw/Math.max(1,labels.length)*.55);
-    vals.forEach((v,i)=>{let xx=pad.l+(i+.5)*cw/labels.length;let yy=y(v);ctx.fillStyle=["#d65ca5","#a78bdb","#7fa8e4","#62b59a"][i%4];ctx.beginPath();ctx.roundRect(xx-bw/2,yy,bw,pad.t+ch-yy,6);ctx.fill()});
-  }
-  ctx.fillStyle="#8a788c";labels.forEach((l,i)=>{if(labels.length>12&&i%Math.ceil(labels.length/8)!==0)return;ctx.fillText(String(l).slice(0,9),x(i)-8,h-8)});
-}
-function drawDonut(id,items){
-  const c=$(id),ctx=c.getContext("2d"),w=c.clientWidth,h=c.clientHeight,dpr=devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);
-  const total=items.reduce((a,b)=>a+b.value,0),colors=["#d65ca5","#9b7bd5","#79a4e4","#59ae91","#d7a05a","#d77b8b"];
-  let start=-Math.PI/2;items.forEach((it,i)=>{let angle=total?it.value/total*Math.PI*2:0;ctx.beginPath();ctx.arc(w/2,h/2,Math.min(w,h)*.34,start,start+angle);ctx.strokeStyle=colors[i%colors.length];ctx.lineWidth=22;ctx.stroke();start+=angle});
-  ctx.textAlign="center";ctx.fillStyle="#443348";ctx.font="bold 23px system-ui";ctx.fillText(fmt(total),w/2,h/2+3);ctx.font="10px system-ui";ctx.fillStyle="#89778b";ctx.fillText("Total",w/2,h/2+19);
-  let y=h-4;ctx.textAlign="left";items.slice(0,4).forEach((it,i)=>{ctx.fillStyle=colors[i%colors.length];ctx.fillRect(8,y-8,7,7);ctx.fillStyle="#79677d";ctx.fillText(it.label+" "+fmt(it.value),20,y);y-=15});
-}
-function statusClass(s){s=(s||"").toLowerCase();if(s.includes("setuju")||s.includes("selesai"))return "green";if(s.includes("tolak"))return "red";return "amber"}
-function render(data){
- dashboardData=data||{};const k=data.kpi||{};
- $("kRequests").textContent=fmt(k.requests);$("kPending").textContent=fmt(k.pending);$("kApproved").textContent=fmt(k.approved);$("kPortions").textContent=fmt(k.portions);
- const daily=data.daily||[];drawChart("dailyChart","line",daily.map(x=>x.label),[{data:daily.map(x=>x.value)}]);
- const meals=data.meals||[];drawDonut("mealChart",meals.map(x=>({label:x.label,value:x.value})));
- const statuses=data.statuses||[];drawDonut("statusChart",statuses.map(x=>({label:x.label,value:x.value})));
- const monthly=data.monthly||[];drawChart("monthlyChart","bar",monthly.map(x=>x.label.slice(5)),[{data:monthly.map(x=>x.value)}]);
- const depts=data.departments||[],max=Math.max(1,...depts.map(x=>x.portions));
- $("deptBars").innerHTML=depts.length?depts.slice(0,8).map(x=>`<div class="barrow"><b>${esc(x.name)}</b><div class="track"><div class="fill" style="width:${x.portions/max*100}%"></div></div><span>${fmt(x.portions)}</span></div>`).join(""):'<div class="empty">Belum ada data</div>';
- const rows=data.requests||[];$("requestRows").innerHTML=rows.length?rows.slice(0,30).map(r=>`<tr><td>${esc(r.department)}</td><td>${esc(r.requester||"Rekap spreadsheet")}</td><td><b>${fmt(r.portions)}</b></td></tr>`).join(""):'<tr><td colspan="3" class="empty">Belum ada data untuk tanggal ini.</td></tr>';
- const mb=data.mealBreakdown||[];$("mealBreakdown").innerHTML=mb.length?mb.map(x=>`<tr><td>${esc(x.period)}</td><td><b>${fmt(x.total)}</b></td></tr>`).join(""):'<tr><td colspan="2" class="empty">Data belum tersedia.</td></tr>';
- $("summaryList").innerHTML=[["Tanggal",data.date||"—"],["Departemen",data.department||"Semua"],["Departemen terisi",fmt(k.requests)],["Total porsi tanggal ini",fmt(k.portions)],["Total porsi Desember",fmt(k.monthPortions)]].map(x=>`<div class="statusrow"><span>${x[0]}</span><b>${esc(x[1])}</b></div>`).join("");
- $("notice").className="notice";$("notice").textContent=data.message||"Data berhasil dimuat dari database Request Konsumsi.";
-}
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function jsonp(params, onSuccess, onError){
- const cb="dspGA_"+Date.now()+"_"+Math.floor(Math.random()*10000);
- window[cb]=res=>{try{onSuccess(res)}catch(e){onError(e)}finally{delete window[cb]}};
- const s=document.createElement("script");s.src=API_URL+"?"+new URLSearchParams({...params,callback:cb}).toString();
- s.onerror=()=>{delete window[cb];onError(new Error("Tidak dapat menghubungi Apps Script. Periksa URL/deployment."))};
- document.body.appendChild(s);s.onload=()=>s.remove();
-}
-function login(){
- const code=$("adminCode").value.trim();
- if(!code){$("loginError").textContent="Masukkan kode Admin.";return}
- if(!API_URL){$("loginError").textContent="URL Apps Script belum diatur.";return}
- $("loginBtn").disabled=true;$("loginBtn").textContent="Memeriksa...";
- jsonp({action:"gaLogin",code},res=>{
-   if(!res||!res.ok||!res.token)throw new Error(res?.error||"Kode tidak valid.");
-   adminToken=res.token;
-   $("loginVeil").style.display="none";$("dashboardApp").style.display="";
-   load();
- },err=>{$("loginError").textContent=err.message;$("loginBtn").disabled=false;$("loginBtn").textContent="Buka Dashboard"});
-}
-function load(){
- if(!API_URL){$("notice").textContent="Dashboard belum terhubung. Isi URL Apps Script di konstanta API_URL setelah modul backend dipasang.";return}
- if(!adminToken)return;
- document.body.classList.add("loading");
- const params={action:"gaDashboard",date:$("dateFilter").value,department:$("deptFilter").value||"",token:adminToken};
- jsonp(params,res=>{
-   if(!res||!res.ok)throw new Error(res?.error||"Respons API tidak valid");
-   render(res.data);
- },e=>{$("notice").className="notice error";$("notice").textContent="Gagal memuat data: "+e.message;document.body.classList.remove("loading")});
-}
-$("refreshBtn").onclick=load;$("dateFilter").onchange=load;$("deptFilter").onchange=load;
-$("csvBtn").onclick=()=>{const rows=dashboardData?.requests||[];const header=["No Request","Departemen","Lokasi","Pemohon","Total Porsi","Status"];const lines=[header,...rows.map(r=>[r.number,r.department,r.location,r.requester,r.portions,r.status])].map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(","));const blob=new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="DSP_Request_Konsumsi_"+$("dateFilter").value+".csv";a.click();URL.revokeObjectURL(a.href)};
-window.addEventListener("resize",()=>{if(dashboardData)render(dashboardData)});
-$("loginBtn").onclick=login;$("adminCode").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
-</script>
-</body>
-</html>
+<footer>DSP/F/GA/011 · Template asli perusahaan</footer>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script src="app.js"></script><div id="gaLoginModal" class="ga-modal" hidden><div class="ga-login"><div class="ga-lock">DSP</div><span class="ga-eyebrow">RESTRICTED ACCESS</span><h2>Dashboard GA</h2><p>Masukkan sandi administrator untuk membuka analitik konsumsi.</p><input id="gaPassword" type="password" placeholder="Sandi Admin" autocomplete="current-password"><div id="gaLoginError" class="ga-login-error"></div><div class="ga-login-actions"><button id="gaCancel" type="button">Batal</button><button id="gaLogin" type="button">Buka Dashboard</button></div></div></div><script src="ga-dashboard.js"></script></body></html>

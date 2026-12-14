@@ -51,3 +51,44 @@ button:active{transform:scale(.99)}
 .excel-actions .excel-copy{flex:1 1 150px;min-height:46px}
 
 .sig-tools{display:flex;flex-wrap:wrap;gap:7px;margin:7px 0 14px}.sig-tools button{flex:1 1 105px;min-height:38px;padding:8px 10px;font-size:12px}.sig-file{display:none}
+
+/* DSP GA Dashboard — professional navy corporate with subtle pink glass accents */
+.ga-entry{margin-left:auto;flex:0 0 auto;border:1px solid #e8d3e1;border-radius:12px;padding:11px 13px;background:linear-gradient(125deg,#fff,#faedf5);color:#74415f;font-weight:800;font-size:12px;box-shadow:0 5px 15px #1a355014;cursor:pointer}
+.ga-view{width:min(100% - 24px,1180px);margin:12px auto 35px;padding:20px;border-radius:24px;background:linear-gradient(145deg,#f5f7fb,#edf1f7);border:1px solid #fff;box-shadow:0 20px 55px #071d3430}
+.ga-view[hidden],.ga-modal[hidden]{display:none!important}
+.ga-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.ga-eyebrow{font-size:10px;letter-spacing:2px;color:#a45c8d;font-weight:900}
+.ga-top h2{font-size:clamp(22px,4vw,30px);margin:5px 0;color:#1d2d43}
+.ga-top p{margin:0;color:#728096;font-size:13px}
+.ga-back,.ga-refresh,.ga-export{border:1px solid #dce3ec;border-radius:11px;background:#fff;color:#30435d;padding:11px 14px;font-weight:750;cursor:pointer}
+.ga-filters{display:flex;gap:12px;align-items:end;flex-wrap:wrap;padding:14px;background:#fff;border:1px solid #e6eaf0;border-radius:17px;margin-bottom:14px}
+.ga-filters label{margin:0;min-width:160px;flex:1;font-size:11px;color:#68788d}
+.ga-filters input,.ga-filters select{min-height:42px;font-size:14px;margin-top:5px}
+.ga-refresh{background:#253b58;color:#fff;border-color:#253b58;min-height:43px}
+.ga-notice{padding:11px 14px;border-radius:12px;background:#f9edf5;color:#855276;border:1px solid #efd9e8;font-size:12px;margin-bottom:14px}
+.ga-notice.error{background:#fff0f1;color:#a23f53;border-color:#f2cbd2}
+.ga-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.ga-kpis article{padding:17px;border-radius:17px;background:linear-gradient(135deg,#fff,#f9edf5);border:1px solid #fff;box-shadow:0 8px 24px #26364d12;display:flex;flex-direction:column;gap:5px}
+.ga-kpis span{font-size:11px;color:#778397}.ga-kpis b{font-size:29px;letter-spacing:-1px;color:#25364e}.ga-kpis small{font-size:10px;color:#9a8295}
+.ga-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:13px}
+.ga-card{min-width:0;background:linear-gradient(135deg,rgba(255,255,255,.97),rgba(250,239,247,.88));border:1px solid #fff;border-radius:18px;padding:17px;box-shadow:0 8px 25px #26364d10}
+.ga-wide{grid-column:span 2}
+.ga-cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.ga-card h3{font-size:14px;color:#273950;margin:0}.ga-cardhead p{font-size:10px;color:#8993a3;margin:4px 0 0}
+.ga-tag{font-size:10px;padding:6px 9px;border-radius:20px;background:#f8e9f2;color:#a25787;font-weight:800}
+.ga-card canvas{height:230px;border:0;background:transparent;margin:0}
+#gaMealChart{height:210px}
+.ga-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:10px;color:#718096}
+.ga-legend span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px;background:var(--c)}
+.ga-bars{display:grid;gap:12px;padding:8px 0}
+.ga-barline{display:grid;grid-template-columns:minmax(80px,115px) 1fr 35px;gap:8px;align-items:center;font-size:11px;color:#536176}
+.ga-track{height:9px;background:#edf0f5;border-radius:10px;overflow:hidden}.ga-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#a98bd0,#dc82b4)}
+.ga-tablewrap{overflow:auto}.ga-card table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}.ga-card th{text-align:left;color:#66758a;background:#f1edf4;padding:11px}.ga-card td{padding:11px;border-bottom:1px solid #edf0f4;color:#45546a}.ga-card tbody tr:last-child td{border-bottom:0}.ga-card td:last-child{text-align:right;font-weight:850}
+.ga-footnote{font-size:10px;color:#8993a3;margin:15px 3px 0}
+.ga-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:#101c2dc9;backdrop-filter:blur(9px)}
+.ga-login{width:min(420px,100%);padding:28px;border-radius:23px;background:linear-gradient(145deg,#fff,#f8edf5);border:1px solid #fff;box-shadow:0 25px 80px #07142670}
+.ga-lock{width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(135deg,#f3d9e9,#e5eafa);color:#744c78;font-weight:950;margin-bottom:17px}
+.ga-login h2{font-size:23px;color:#25364e;margin:6px 0}.ga-login p{font-size:12px;line-height:1.6;color:#788397;margin:0 0 17px}
+.ga-login input{margin:0 0 8px}.ga-login-error{min-height:18px;color:#b3485a;font-size:11px}
+.ga-login-actions{display:flex;gap:9px;margin-top:8px}.ga-login-actions button{flex:1;min-height:44px;border:0;border-radius:11px;font-weight:800;cursor:pointer}.ga-login-actions button:first-child{background:#edf0f5;color:#536176}.ga-login-actions button:last-child{background:linear-gradient(110deg,#263b58,#52627c);color:#fff}
+@media(max-width:760px){.ga-view{padding:13px;width:calc(100% - 16px);border-radius:18px}.ga-top{align-items:flex-start;flex-direction:column}.ga-back{width:100%}.ga-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.ga-kpis article{padding:13px}.ga-kpis b{font-size:24px}.ga-grid{grid-template-columns:1fr}.ga-wide{grid-column:auto}.ga-card{padding:13px}.ga-card canvas{height:195px}.ga-filters label{min-width:calc(50% - 8px)}.ga-refresh{width:100%}.ga-entry{padding:9px 10px;font-size:10px}.header-card{flex-wrap:wrap}.ga-entry{margin-left:auto}}

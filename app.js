@@ -31,7 +31,7 @@ function calcTotals(){
 }
 
 // Integrasi Google Spreadsheet DSP.
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw_TpB8_mAHVNVRxc-6RQ4ir1wUlHRr51OEWKVnKQ6_PBjgwSL_9gLft4T_tKNi7RSN/exec";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw7hklFEehjfn1_8mlG14EdyCeihHAiv34ITbj2TqUs8BU_fp4bW2iQE6HN9rQqZBIt/exec";
 const GOOGLE_API_TOKEN = "DSP-KONSUMSI-2026-RAHASIA-01";
 
 let submissionReady=false;
