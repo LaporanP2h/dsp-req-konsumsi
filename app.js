@@ -41,9 +41,7 @@ async function handleMainAction(){
   const formId=$("form").value;
   const date=$("date").value;
   const roles=master.departments[formId]||master.departments["INFRA DAN PROJECT"]||[];
-  if(!date){ alert("Pilih tanggal pengajuan terlebih dahulu."); return; }
-  const [year,month,day]=date.split("-").map(Number);
-  if(year!==2026 || month!==12 || day<1 || day>31){ alert("Spreadsheet yang terhubung saat ini untuk periode Desember 2026."); return; }
+  if(!date){ alert("Pilih tanggal konsumsi terlebih dahulu."); return; }
   if(!$("author").value.trim()){ alert("Isi nama pengaju terlebih dahulu."); return; }
   const roleData=roles.map((name,i)=>({
     name,
