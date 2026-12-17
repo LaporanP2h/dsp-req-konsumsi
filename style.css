@@ -243,3 +243,30 @@ body.ga-dashboard-mode #gaDashboardView[hidden]{display:none!important}
 .extra-role-name{display:inline-block;max-width:100%;min-height:34px;margin:0 0 8px;font-size:13px;font-weight:750}
 .request-panel[hidden]{display:none!important}
 @media(min-width:560px){.department-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* DSP corporate blue dashboard refresh */
+.ga-dashboard-mode{background:#eef5fc!important}
+.ga-sidebar{background:linear-gradient(180deg,#123d72 0%,#0b2b50 100%)!important}
+.ga-nav-item.active{background:linear-gradient(100deg,#1976d2,#2ba8f0)!important;box-shadow:inset 3px 0 #9fe0ff!important}
+.ga-workspace{position:relative;background:#f2f7fc!important;isolation:isolate}
+.ga-workspace:before{content:"";position:absolute;inset:0;z-index:-1;background-image:url('logo-dsp.png');background-repeat:no-repeat;background-position:90% 88%;background-size:min(43vw,520px);opacity:.035;pointer-events:none;filter:grayscale(1)}
+.ga-kpis article:after{background:#e5f2ff!important}
+.ga-kpis article:nth-child(2):after{background:#d9edff!important}.ga-kpis article:nth-child(3):after{background:#e1f4ff!important}.ga-kpis article:nth-child(4):after{background:#e8f2ff!important}
+.ga-kpis .kpi-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#e7f3ff;color:#1681d8;font-size:19px;font-weight:800}
+.ga-kpis strong{font-size:12px;color:#49627f}.ga-kpis small{color:#8b9cb0!important}
+.ga-card{background:#fff!important;border-color:#e0eaf5!important}
+.ga-card h3{color:#1c3e63!important}.ga-cardhead p{color:#8498ad!important}
+.ga-chip{background:#e4f2ff!important;color:#1675bf!important}
+.ga-fill{background:linear-gradient(90deg,#43a5ed,#1769c2)!important}
+.ga-track{background:#eaf1f8!important}
+.ga-card th{background:#eaf3fc!important;color:#45627f!important}
+.ga-card td{border-bottom-color:#eaf0f6!important}
+.ga-refresh{background:linear-gradient(100deg,#1769c2,#2b9fe8)!important}
+.ga-notice{background:#e5f3ff!important;color:#276b9d!important}
+.ga-lowest-dept{padding:20px;border-radius:13px;background:linear-gradient(135deg,#eaf5ff,#f7fbff);border:1px solid #dcecfb;color:#174b7d;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:100px}
+.ga-lowest-dept b{font-size:18px}.ga-lowest-dept strong{font-size:27px;color:#1877c9}.ga-lowest-dept small{color:#7590aa}
+.ga-entry{border-color:#c9e4fb!important;background:linear-gradient(125deg,#fff,#eaf5ff)!important;color:#1c6099!important}
+.ga-eyebrow,.ga-pagehead .ga-eyebrow{color:#2179bd!important}
+.ga-login{background:linear-gradient(145deg,#fff,#f0f7ff)!important}
+.ga-login-actions button:last-child{background:linear-gradient(110deg,#155a9d,#2497df)!important}
+.ga-login input:focus{border-color:#68b5ee!important;box-shadow:0 0 0 3px #dcefff!important}
