@@ -26,10 +26,21 @@ function selectDepartment(id){
 }
 function getRoles(){const id=$("form").value;return [...(master.departments[id]||master.departments["INFRA DAN PROJECT"]||[]),...extraRoles];}
 function renderRoles(){
+  // Simpan nilai form yang sudah diketik sebelum merender ulang daftar jabatan.
+  // Bug lama: klik "Tambah Jabatan" membangun ulang seluruh DOM dan menghapus
+  // angka Supervisor/role lain yang sudah diisi, sehingga hanya role terakhir terkirim.
+  const previousValues={};
+  $("roleRows").querySelectorAll('input[id^="v-"]').forEach(input=>{
+    previousValues[input.id]=input.value;
+  });
   const roles=getRoles();
-  $("roleRows").innerHTML=roles.map((r,i)=>`<div class="role"><strong>${i+1}. ${i<(master.departments[$("form").value]||[]).length?r:`<input class="extra-role-name" data-extra="${i-(master.departments[$("form").value]||[]).length}" value="${r}" aria-label="Nama jabatan tambahan" placeholder="Nama jabatan">`}</strong><div class="mealgrid">${mealNames.flatMap((m,mi)=>kinds.map((k,ki)=>`<label>${m} ${k}<input type="number" min="0" step="1" value="" id="v-${i}-${mi*2+ki}" placeholder="0" inputmode="numeric"></label>`)).join("")}</div></div>`).join("");
+  $("roleRows").innerHTML=roles.map((r,i)=>`<div class="role"><strong>${i+1}. ${i<(master.departments[$("form").value]||[]).length?r:`<input class="extra-role-name" data-extra="${i-(master.departments[$("form").value]||[]).length}" value="${String(r||"").replace(/&/g,"&amp;").replace(/\"/g,"&quot;").replace(/</g,"&lt;")}" aria-label="Nama jabatan tambahan" placeholder="Nama jabatan">`}</strong><div class="mealgrid">${mealNames.flatMap((m,mi)=>kinds.map((k,ki)=>`<label>${m} ${k}<input type="number" min="0" step="1" value="" id="v-${i}-${mi*2+ki}" placeholder="0" inputmode="numeric"></label>`)).join("")}</div></div>`).join("");
   $("roleRows").querySelectorAll(".extra-role-name").forEach(x=>x.addEventListener("input",()=>{const n=Number(x.dataset.extra);extraRoles[n]=x.value;}));
-  $("roleRows").querySelectorAll("input").forEach(x=>x.addEventListener("input",calcTotals)); calcTotals();
+  $("roleRows").querySelectorAll('input[id^="v-"]').forEach(input=>{
+    if(Object.prototype.hasOwnProperty.call(previousValues,input.id)) input.value=previousValues[input.id];
+    input.addEventListener("input",calcTotals);
+  });
+  calcTotals();
 }
 function renderReceivers(){
   $("receivers").innerHTML=["Pagi","Siang","Malam","Shift 2"].map((n,i)=>`<label>Diterima oleh — ${n}<input id="receiver${i}" placeholder="Nama penerima"></label>`).join("");
