@@ -237,8 +237,14 @@ function replaceDepartmentOrder_(data) {
       const bungkus = Math.max(0, Number(item.jumlah_bungkus) || 0);
       valuesByRow[7 + localIndex][meal] = kotak + bungkus;
     });
-    // SET values (termasuk nol) agar revisi menghapus angka lama yang tidak lagi diajukan.
-    Object.keys(valuesByRow).forEach(row => sheet.getRange(Number(row), startColumn, 1, 4).setValues([valuesByRow[row]]));
+    // REPLACE mutlak: kosongkan slot tanggal+departemen terlebih dahulu, lalu tulis
+    // isi revisi. Jangan pernah menambahkan nilai order lama dengan nilai baru.
+    // Ini mencegah contoh order 6 direvisi 2 menjadi 8; hasil harus 2.
+    const departmentRange = sheet.getRange(7, startColumn, target.count, 4);
+    departmentRange.clearContent();
+    Object.keys(valuesByRow).forEach(row => {
+      sheet.getRange(Number(row), startColumn, 1, 4).setValues([valuesByRow[row]]);
+    });
     results.push(target.sheet);
   });
   SpreadsheetApp.flush();
