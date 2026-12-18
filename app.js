@@ -191,7 +191,11 @@ async function makePDF(){
   const rowTop=236.4,rowHeight=13.85;
   // Horizontal centers measured from the original letter-size PDF.
   const colX=[260.5,305.5,349.5,394.5,438.5,483.5,527.5,572.5];
-  for(let i=0;i<Math.min(baseRoles.length,23);i++){
+  if(roles.length>23)throw Error("Form hanya menyediakan 23 baris jabatan. Hapus atau gabungkan jabatan tambahan agar tetap muat di tabel utama.");
+  for(let i=0;i<Math.min(roles.length,23);i++){
+    // Jabatan bawaan sudah tercetak pada template. Jabatan tambahan ditulis
+    // ke baris kosong tepat di bawah daftar bawaan, tanpa membuat halaman lampiran.
+    if(i>=baseRoles.length)text(String(roles[i]).slice(0,30),79,rowTop+i*rowHeight,6.5,false);
     for(let j=0;j<8;j++){
       const v=Math.max(0,Math.floor(Number($(`v-${i}-${j}`).value)||0));
       if(v)text(v,colX[j]-3,rowTop+i*rowHeight,7,true);
@@ -241,21 +245,7 @@ async function makePDF(){
   await embedTrimmedSignature($("sigAuthor"),{x:8,y:63,width:76,height:38});
   // Receiver signature stays compact within its designated receiver block.
   await embedTrimmedSignature($("sigReceiver"),{x:252,y:54,width:300,height:28});
-  // Additional roles are retained in a clearly marked addendum page instead of being omitted from the original pre-printed template.
-  const baseRoleCount=(master.departments[form.id]||[]).length;
-  if(roles.length>baseRoleCount){
-    const addPage=pdf.addPage([612,792]);
-    addPage.drawText("DSP REQUEST KONSUMSI — LAMPIRAN JABATAN TAMBAHAN",{x:38,y:748,size:13,font:bold,color:PDFLib.rgb(.07,.22,.38)});
-    addPage.drawText(`Departemen: ${form.label}    Tanggal: ${date}    Pengaju: ${$("author").value.trim()}`,{x:38,y:724,size:9,font});
-    addPage.drawText("Jabatan",{x:42,y:690,size:9,font:bold});
-    mealNames.forEach((m,i)=>addPage.drawText(m,{x:210+i*88,y:690,size:8,font:bold}));
-    addPage.drawText("Kotak / Bungkus",{x:210,y:676,size:7,font});
-    roles.slice(baseRoleCount).forEach((name,ri)=>{
-      const y=650-ri*24;addPage.drawText(String(name).slice(0,28),{x:42,y,size:8,font});
-      for(let m=0;m<4;m++){const k=Math.max(0,Math.floor(Number($(`v-${baseRoleCount+ri}-${m*2}`).value)||0));const b=Math.max(0,Math.floor(Number($(`v-${baseRoleCount+ri}-${m*2+1}`).value)||0));addPage.drawText(`${k} / ${b}`,{x:210+m*88,y,size:8,font});}
-    });
-    addPage.drawText("Lampiran ini merupakan bagian dari dokumen pengajuan konsumsi DSP.",{x:38,y:45,size:8,font,color:PDFLib.rgb(.35,.4,.46)});
-  }
+  // Jabatan tambahan dan nilainya ditulis langsung pada baris kosong tabel utama. Tidak membuat halaman lampiran.
   lastPdfBytes=await pdf.save();
   lastPdfBlob=new Blob([lastPdfBytes],{type:"application/pdf"});
   const safe=form.id.replaceAll(" ","_");
