@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#123c70"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="dashboard-redesign.css"><title>DSP GA DIGITAL · Dashboard Rekap Konsumsi</title></head>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#123c70"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="stylesheet" href="style.css"><title>DSP Request Konsumsi V24</title></head>
 <body><header>
   <div class="header-card">
     <img class="dsp-logo" src="logo-dsp.png" alt="Logo PT Dua Samudera Perkasa">
@@ -43,24 +43,25 @@
   </aside>
   <div class="ga-workspace">
     <header class="ga-topbar">
-      <div class="ga-search"><span>⌕</span><input id="gaSearch" type="search" placeholder="Cari departemen atau data konsumsi..."><kbd>Ctrl + K</kbd></div>
-      <div class="ga-account"><span class="ga-avatar">GA</span><div><b>Supervisor GA</b><small>Akun Supervisor</small></div><span>⌄</span></div>
+      <div class="ga-header-brand"><span class="ga-header-mark">DSP</span><div><b>DSP GA DIGITAL</b><small>Dashboard Konsumsi Operasional</small></div></div>
+      <div class="ga-top-actions"><label class="ga-theme-picker" title="Ubah tampilan dashboard">Tema <select id="gaThemeSelect" aria-label="Pilih tema dashboard"><option value="blue">DSP Blue</option><option value="pink">Soft Pink</option><option value="green">Emerald</option><option value="dark">Dark Navy</option></select></label><div class="ga-account"><span class="ga-avatar">GA</span><div><b>Supervisor GA</b><small>Akun Supervisor</small></div><span>⌄</span></div></div>
     </header>
     <div class="ga-content">
       <div class="ga-pagehead"><div><span class="ga-eyebrow">PT DUA SAMUDERA PERKASA · GENERAL AFFAIR</span><h2 id="gaPageTitle">Dashboard Konsumsi</h2><p id="gaPageSubtitle">Ringkasan pengajuan dan konsumsi operasional DSP.</p></div><div class="ga-period"><label for="gaDate">Periode</label><input id="gaDate" type="date" value="2026-12-14"></div></div>
       <div class="ga-filters"><label>Departemen<select id="gaDept"><option value="">Semua Departemen</option></select></label><button id="gaRefresh" class="ga-refresh">↻ Perbarui Data</button><span id="gaNotice" class="ga-notice">Menghubungkan ke spreadsheet...</span></div>
       <section class="ga-page active" id="page-dashboard">
         <div class="ga-kpis">
-          <article class="kpi-blue"><span class="kpi-icon">◷</span><div><b id="gaKToday">—</b><strong>Konsumsi Hari Ini</strong><small>Total porsi pada tanggal terpilih</small></div></article>
-          <article class="kpi-blue"><span class="kpi-icon">▦</span><div><b id="gaKWeek">—</b><strong>Konsumsi Minggu Ini</strong><small>Akumulasi minggu berjalan</small></div></article>
-          <article class="kpi-blue"><span class="kpi-icon">▤</span><div><b id="gaK4">—</b><strong>Konsumsi Bulan Ini</strong><small>Total porsi bulan terpilih</small></div></article>
-          <article class="kpi-blue"><span class="kpi-icon">↗</span><div><b id="gaKTop">—</b><strong>Departemen Terbanyak</strong><small id="gaKTopName">Order konsumsi tertinggi</small></div></article>
+          <article class="kpi-pink"><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M9 10h6M9 14h6M9 18h3"/></svg></span><div><b id="gaK1">—</b><strong>Departemen Mengajukan</strong><small>Memiliki data pada tanggal dipilih</small></div></article>
+          <article class="kpi-blue"><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5 10h-13L4 10Z"/><path d="M8 10l4-6 4 6M8 14h8M9 17h.01M15 17h.01"/></svg></span><div><b id="gaK3">—</b><strong>Total Porsi Diajukan</strong><small>Akumulasi seluruh slot makan</small></div></article>
+          <article class="kpi-purple"><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M17 10v3h4"/></svg></span><div><b>—</b><strong>Porsi Diterima Vendor</strong><small>Belum tersedia pada spreadsheet</small></div></article>
+          <article class="kpi-magenta"><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.5 7.8 7.5 4.4 7.5-4.4M12 12.2V21"/></svg></span><div><b>—</b><strong>Porsi Didistribusikan</strong><small>Belum tersedia pada spreadsheet</small></div></article>
         </div>
-        <div class="ga-dashboard-grid">
-          <article class="ga-card ga-dept-card"><div class="ga-cardhead"><div><h3>Total Porsi per Departemen</h3><p>Pada tanggal terpilih</p></div><span class="ga-chip">HARIAN</span></div><div id="gaDeptBars" class="ga-bars"></div></article>
-          <article class="ga-card"><div class="ga-cardhead"><div><h3>Tren Total Porsi</h3><p>7 hari terakhir dalam periode</p></div></div><canvas id="gaDailyChart"></canvas></article>
-          <article class="ga-card"><div class="ga-cardhead"><div><h3>Departemen Paling Sedikit Order</h3><p>Departemen dengan jumlah konsumsi terendah pada filter aktif</p></div><span class="ga-chip">LOWEST</span></div><div id="gaLowestDept" class="ga-lowest-dept">Menunggu data…</div></article>
-          <article class="ga-card"><div class="ga-cardhead"><div><h3>Realisasi Konsumsi Bulanan</h3><p>Total porsi tercatat pada bulan berjalan</p></div></div><div class="ga-month-total"><b id="gaK4">—</b><span>Total porsi bulan ini</span></div><div id="gaMonthNote" class="ga-month-note">Data Desember 2026 dari spreadsheet.</div></article>
+        <div class="ga-dashboard-grid ga-clean-grid">
+          <article class="ga-card ga-dept-card"><div class="ga-cardhead"><div><h3>Konsumsi per Departemen</h3><p>Urutan total porsi pada tanggal terpilih</p></div><span class="ga-chip">HARIAN</span></div><div id="gaDeptBars" class="ga-bars"></div></article>
+          <article class="ga-card ga-trend-card"><div class="ga-cardhead"><div><h3>Tren Konsumsi Harian</h3><p>Pergerakan total porsi dalam periode</p></div></div><canvas id="gaDailyChart"></canvas></article>
+          <article class="ga-card ga-month-card"><div class="ga-cardhead"><div><h3>Realisasi Konsumsi Bulanan</h3><p>Total porsi tercatat pada bulan berjalan</p></div><span class="ga-chip">BULANAN</span></div><div class="ga-month-total"><b id="gaK4">—</b><span>Total porsi bulan ini</span></div><div id="gaMonthNote" class="ga-month-note">Data bulanan dari spreadsheet.</div></article>
+          <article class="ga-card ga-rank-card"><div class="ga-cardhead"><div><h3>Departemen Paling Sedikit Order</h3><p>Departemen dengan konsumsi terendah</p></div><span class="ga-chip ga-chip-low">LOWEST</span></div><div id="gaLowestDept" class="ga-ranking-box">Menunggu data...</div></article>
+          <article class="ga-card ga-rank-card"><div class="ga-cardhead"><div><h3>Departemen Paling Banyak Order</h3><p>Departemen dengan konsumsi tertinggi</p></div><span class="ga-chip">TOP</span></div><div id="gaHighestDept" class="ga-ranking-box">Menunggu data...</div></article>
         </div>
         <article class="ga-card ga-lower-card"><div class="ga-cardhead"><div><h3>Rekap Departemen Hari Ini</h3><p>Data aktual yang terbaca dari spreadsheet</p></div><button class="ga-text-link" data-goto="rekap">Lihat Semua →</button></div><div class="ga-tablewrap"><table><thead><tr><th>Departemen</th><th>Sumber Data</th><th>Total Porsi</th></tr></thead><tbody id="gaRows"><tr><td colspan="3">Memuat data...</td></tr></tbody></table></div></article>
       </section>
