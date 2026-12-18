@@ -84,11 +84,19 @@ async function handleMainAction(){
   });
   if(!items.length){ alert("Isi minimal satu jumlah konsumsi sebelum mengajukan."); return; }
 
+  // ID tetap per pengaju + departemen + tanggal: submit ulang untuk kunci ini
+  // merupakan revisi order yang sama, bukan order baru yang dijumlahkan.
+  const author=$("author").value.trim();
+  const orderKey=`DSP_ORDER_${formId}_${date}_${author.toLowerCase().replace(/[^a-z0-9]+/g,"_")}`;
+  let requestId=localStorage.getItem(orderKey);
+  if(!requestId){ requestId=(crypto.randomUUID?crypto.randomUUID():`DSP-${Date.now()}-${Math.random().toString(36).slice(2,8)}`); localStorage.setItem(orderKey,requestId); }
   const payload={
     action:"submitRequest",
+    request_id:requestId,
+    formId:formId,
     department_id:departmentId,
     tanggal_konsumsi:date,
-    dibuat_oleh:$("author").value.trim(),
+    dibuat_oleh:author,
     catatan_departemen:"",
     items:items
   };
