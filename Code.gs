@@ -84,13 +84,6 @@ function doPost(e) {
 
     const data = JSON.parse(e.postData.contents || "{}");
 
-    // V24 request: replace matriks hari/departemen yang sama (idempotent),
-    // bukan append transaksi yang akan membuat total terakumulasi.
-    if (data.action === "submitRequest") {
-      const result = replaceDepartmentOrder_(data);
-      return output_(result);
-    }
-
     if (data.token !== API_TOKEN) {
       throw new Error("Token tidak valid.");
     }
@@ -183,66 +176,6 @@ function doPost(e) {
   } finally {
     try { lock.releaseLock(); } catch (e) {}
   }
-}
-
-
-/**
- * Menulis ulang seluruh 4 slot makan pada tanggal dan departemen yang dipilih.
- * Sheet matriks existing tetap dipakai; tidak membuat tab atau append order.
- * Pengajuan ulang dari departemen/tanggal yang sama menggantikan nilai sebelumnya.
- */
-function replaceDepartmentOrder_(data) {
-  const ids = {
-    "DEP-001":"GA", "DEP-002":"HR", "DEP-003":"SHE", "DEP-004":"LOGISTIK",
-    "DEP-005":"OPERATIONAL", "DEP-006":"MOBILE PLANT", "DEP-007":"FIXED PLANT",
-    "DEP-008":"POWER PLANT", "DEP-009":"INFRA DAN PROJECT",
-    "DEP-011":"INFRA DAN PROJECT RIWANG", "DEP-012":"INFRA DAN PROJECT TABRU",
-    "DEP-013":"INFRA DAN PROJECT LORI", "DEP-015":"DREDGING"
-  };
-  const formId = String(data.formId || ids[String(data.department_id || "")] || "");
-  const targets = FORM_MAP[formId];
-  if (!targets) throw new Error("Departemen/formulir tidak dikenal: " + formId);
-  const date = String(data.tanggal_konsumsi || data.date || "");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("Tanggal konsumsi tidak valid.");
-  const parts = date.split("-").map(Number);
-  const year = parts[0], month = parts[1], day = parts[2];
-  if (year !== 2026 || month !== 12 || day < 1 || day > 31) {
-    throw new Error("Spreadsheet matriks saat ini hanya mendukung Desember 2026.");
-  }
-  if (!Array.isArray(data.items)) throw new Error("Detail order tidak ditemukan.");
-  const requestId = String(data.request_id || "").trim();
-  if (!requestId) throw new Error("ID pengajuan diperlukan agar revisi terlacak.");
-
-  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  const startColumn = 5 + ((day - 1) * 4);
-  const results = [];
-  targets.forEach(target => {
-    const sheet = ss.getSheetByName(target.sheet);
-    if (!sheet) throw new Error("Sheet tidak ditemukan: " + target.sheet);
-    const roleNames = sheet.getRange(7, 2, 23, 1).getDisplayValues().map(r => normalize_(r[0]));
-    const valuesByRow = {};
-    for (let i = 0; i < target.count; i++) {
-      const rowNumber = 7 + i;
-      valuesByRow[rowNumber] = [0,0,0,0];
-    }
-    data.items.forEach(item => {
-      const roleName = normalize_(item.nama_jabatan || item.name || "");
-      const rowIndex = roleNames.indexOf(roleName);
-      if (rowIndex < 0) return; // item dari sheet lain dalam form multi-sheet
-      const localIndex = rowIndex;
-      if (localIndex >= target.count) return;
-      const meal = ["Pagi","Siang","Sore","Shift 2"].indexOf(String(item.periode_makan || ""));
-      if (meal < 0) return;
-      const kotak = Math.max(0, Number(item.jumlah_kotak) || 0);
-      const bungkus = Math.max(0, Number(item.jumlah_bungkus) || 0);
-      valuesByRow[7 + localIndex][meal] = kotak + bungkus;
-    });
-    // SET values (termasuk nol) agar revisi menghapus angka lama yang tidak lagi diajukan.
-    Object.keys(valuesByRow).forEach(row => sheet.getRange(Number(row), startColumn, 1, 4).setValues([valuesByRow[row]]));
-    results.push(target.sheet);
-  });
-  SpreadsheetApp.flush();
-  return {success:true, message:"Order berhasil disimpan/direvisi dengan replace data sebelumnya.", request_id:requestId, revisionMode:"REPLACE", date:date, sheets:results};
 }
 
 function normalize_(value) {
