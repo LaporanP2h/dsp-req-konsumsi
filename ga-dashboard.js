@@ -1,4 +1,4 @@
-const GA_API_URL = "https://script.google.com/macros/s/AKfycbw7hklFEehjfn1_8mlG14EdyCeihHAiv34ITbj2TqUs8BU_fp4bW2iQE6HN9rQqZBIt/exec";
+const GA_API_URL = "https://script.google.com/macros/s/AKfycbxqgEI3YkbpR5Y97fXxRoqJNCtfsNag3jH8Kxpq46_nDD7Y2V2ZcvQBAltPD7DsE-tdgg/exec";
 let gaSessionToken="",gaLatest=null,gaCurrentPage="dashboard";
 const ga$=id=>document.getElementById(id);
 const gaDepartments=["GA","HR","SHE","LOGISTIK","OPERATIONAL","MOBILE PLANT","FIXED PLANT","POWER PLANT","INFRA DAN PROJECT","INFRA DAN PROJECT RIWANG","INFRA DAN PROJECT TABRU","INFRA DAN PROJECT LORI"];

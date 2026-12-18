@@ -19,7 +19,8 @@ const FORM_MAP = {
   "FIXED PLANT": [{sheet:"FIXED PLANT", start:0, count:8}],
   "POWER PLANT": [{sheet:"POWER PLANT", start:0, count:11}],
   "INFRA DAN PROJECT": [
-    {sheet:"INFRA DAN PROJECT", start:0, count:16}
+    {sheet:"INFRA", start:0, count:12},
+    {sheet:"PROJECT", start:12, count:4}
   ],
   "INFRA DAN PROJECT RIWANG": [
     {sheet:"INFRA RIWANG", start:0, count:12}
