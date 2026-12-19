@@ -243,3 +243,4 @@ body.ga-dashboard-mode #gaDashboardView[hidden]{display:none!important}
 .extra-role-name{display:inline-block;max-width:100%;min-height:34px;margin:0 0 8px;font-size:13px;font-weight:750}
 .request-panel[hidden]{display:none!important}
 @media(min-width:560px){.department-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.revision-tools{display:flex;flex-direction:column;gap:7px;margin:12px 0 16px}.revision-tools small{color:var(--muted,#64748b);font-size:.78rem;line-height:1.45}

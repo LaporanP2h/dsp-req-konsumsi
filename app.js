@@ -17,6 +17,7 @@ async function init(){
   setupSig("sigAuthor"); setupSig("sigReceiver");
   $("mainAction").onclick=handleMainAction;
   $("downloadPdfAction").onclick=downloadPDF;
+  $("loadRevision").onclick=loadPreviousSubmission;
 }
 function selectDepartment(id){
   $("form").value=id;extraRoles=[];$("departmentPicker").hidden=true;
@@ -45,6 +46,28 @@ function renderRoles(){
 function renderReceivers(){
   $("receivers").innerHTML=["Pagi","Siang","Malam","Shift 2"].map((n,i)=>`<label>Diterima oleh — ${n}<input id="receiver${i}" placeholder="Nama penerima"></label>`).join("");
 }
+function loadPreviousSubmission(){
+  const formId=$("form").value, date=$("date").value, author=$("author").value.trim();
+  if(!date){alert("Pilih tanggal konsumsi terlebih dahulu.");return;}
+  if(!author){alert("Isi nama pengaju terlebih dahulu agar pengajuan sebelumnya bisa dicari.");return;}
+  const orderKey=`DSP_ORDER_${formId}_${date}_${author.toLowerCase().replace(/[^a-z0-9]+/g,"_")}`;
+  const saved=localStorage.getItem(orderKey+"_DATA");
+  if(!saved){alert("Data pengajuan sebelumnya tidak ditemukan di perangkat/browser ini. Pastikan formulir, tanggal, dan nama pengaju sama dengan pengajuan awal.");return;}
+  let payload;try{payload=JSON.parse(saved);}catch(e){alert("Data pengajuan tersimpan tidak dapat dibaca.");return;}
+  const base=master.departments[formId]||master.departments["INFRA DAN PROJECT"]||[];
+  const extras=[...new Set((payload.items||[]).map(x=>String(x.nama_jabatan||"").trim()).filter(n=>n&&!base.includes(n)))];
+  extraRoles=extras;renderRoles();
+  const roles=getRoles();
+  roles.forEach((name,i)=>V24_MEALS.forEach((meal,m)=>{
+    const item=(payload.items||[]).find(x=>String(x.nama_jabatan||"").trim()===name&&String(x.periode_makan||"")===meal);
+    $("v-"+i+"-"+(m*2)).value=item?Number(item.jumlah_kotak)||0:0;
+    $("v-"+i+"-"+(m*2+1)).value=item?Number(item.jumlah_bungkus)||0:0;
+  }));
+  calcTotals();submissionReady=false;$ ("mainAction").textContent="Simpan Revisi & Siapkan PDF";$ ("downloadPdfAction").hidden=true;
+  $("status").textContent="Pengajuan sebelumnya berhasil dimuat. Ubah angka yang diperlukan lalu tekan Simpan Revisi & Siapkan PDF.";
+  alert("Pengajuan sebelumnya berhasil dimuat. Silakan edit angka lalu simpan revisi.");
+}
+
 function calcTotals(){
   const roles=getRoles();
   let t=Array(8).fill(0);
@@ -111,6 +134,7 @@ async function handleMainAction(){
     catatan_departemen:"",
     items:items
   };
+  localStorage.setItem(orderKey+"_DATA",JSON.stringify(payload));
   btn.disabled=true; btn.textContent="Mengirim…";
   $("status").textContent="Mengirim pengajuan ke database V24 dan menyiapkan PDF…";
   try{
