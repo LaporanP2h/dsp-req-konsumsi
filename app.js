@@ -15,7 +15,6 @@ async function init(){
   document.querySelectorAll("[data-camera]").forEach(b=>b.onclick=()=>{const input=$("file-"+b.dataset.camera);input.setAttribute("capture","environment");input.click();});
   ["sigAuthor","sigReceiver"].forEach(id=>$("file-"+id).addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)processSignatureFile(id,f);e.target.value="";}));
   $("openArchive").onclick=()=>window.open(`archive.html?formId=${encodeURIComponent($("form").value)}`,"_blank");
-  $("archiveDept").innerHTML=master.forms.map(f=>`<option value="${f.id}">${f.label}</option>`).join("");
   $("date").onchange=refreshRevisionButton;$("author").oninput=refreshRevisionButton;$("form").onchange=refreshRevisionButton;
   setupSig("sigAuthor"); setupSig("sigReceiver");
   $("mainAction").onclick=handleMainAction;
