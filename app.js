@@ -54,7 +54,7 @@ function calcTotals(){
 }
 
 // Integrasi backend DSP Request Konsumsi V24.
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwGaQlhTDcmesXemmX2xzEXUrl_YmQNRaKpSbStpu6ncU0N8KCP5B4lifH485WWZ6U/exec";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxk8tm2Xvp2F07q4tezqjGGuuJOz5N8JGnCyuGH_4kLaF0C4Ipwt0QBpJd08bw5rrGqw/exec";
 
 // Pemetaan ke MASTER_DEPARTEMEN pada database V24.
 // Form INFRA/PROJECT dan lokasi turunannya memakai ID master yang berbeda.
