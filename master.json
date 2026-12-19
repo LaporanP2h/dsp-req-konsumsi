@@ -117,7 +117,61 @@
       "SUPERVISOR PROJECT",
       "OFFICER PROJECT"
     ],
-    "DREDGING": []
+    "DREDGING": [],
+    "INFRA TABRU": [
+      "MANAGER INFRA",
+      "SUPERVISOR INFRA",
+      "FOREMAN INFRASTRUKTUR",
+      "CHECKER & SUPPORT",
+      "DRIVER DUMP TRUCK",
+      "DRIVER WATER TRUCK",
+      "OPERATOR EXCAVATOR",
+      "OPERATOR VIBRO COMPACTOR",
+      "OPERATOR DOZER",
+      "OPERATOR GLEDER",
+      "ADMIN PCR",
+      "DRIVER JB",
+      "MANAGER PROJECT",
+      "SUPERINTENDENT PROJECT",
+      "SUPERVISOR PROJECT",
+      "OFFICER PROJECT"
+    ],
+    "INFRA RIWANG": [
+      "MANAGER INFRA",
+      "SUPERVISOR INFRA",
+      "FOREMAN INFRASTRUKTUR",
+      "CHECKER & SUPPORT",
+      "DRIVER DUMP TRUCK",
+      "DRIVER WATER TRUCK",
+      "OPERATOR EXCAVATOR",
+      "OPERATOR VIBRO COMPACTOR",
+      "OPERATOR DOZER",
+      "OPERATOR GLEDER",
+      "ADMIN PCR",
+      "DRIVER JB",
+      "MANAGER PROJECT",
+      "SUPERINTENDENT PROJECT",
+      "SUPERVISOR PROJECT",
+      "OFFICER PROJECT"
+    ],
+    "INFRA LORI": [
+      "MANAGER INFRA",
+      "SUPERVISOR INFRA",
+      "FOREMAN INFRASTRUKTUR",
+      "CHECKER & SUPPORT",
+      "DRIVER DUMP TRUCK",
+      "DRIVER WATER TRUCK",
+      "OPERATOR EXCAVATOR",
+      "OPERATOR VIBRO COMPACTOR",
+      "OPERATOR DOZER",
+      "OPERATOR GLEDER",
+      "ADMIN PCR",
+      "DRIVER JB",
+      "MANAGER PROJECT",
+      "SUPERINTENDENT PROJECT",
+      "SUPERVISOR PROJECT",
+      "OFFICER PROJECT"
+    ]
   },
   "forms": [
     {
@@ -171,19 +225,19 @@
       "file": "INFRA DAN PROJECT.pdf"
     },
     {
-      "id": "INFRA DAN PROJECT RIWANG",
-      "label": "INFRA & PROJECT — RIWANG",
-      "file": "INFRA DAN PROJECT RIWANG.pdf"
+      "id": "INFRA TABRU",
+      "label": "INFRA TABRU",
+      "file": "INFRA TABRU.pdf"
     },
     {
-      "id": "INFRA DAN PROJECT TABRU",
-      "label": "INFRA & PROJECT — TABRU",
-      "file": "INFRA DAN PROJECT TABRU.pdf"
+      "id": "INFRA RIWANG",
+      "label": "INFRA RIWANG",
+      "file": "INFRA RIWANG.pdf"
     },
     {
-      "id": "INFRA DAN PROJECT LORI",
-      "label": "INFRA & PROJECT — LORI",
-      "file": "INFRA DAN PROJECT LORI.pdf"
+      "id": "INFRA LORI",
+      "label": "INFRA LORI",
+      "file": "INFRA LORI.pdf"
     }
   ],
   "locations": [

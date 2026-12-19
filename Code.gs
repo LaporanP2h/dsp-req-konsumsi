@@ -18,11 +18,13 @@ const FORM_MAP = {
   "MOBILE PLANT": [{sheet:"MOBILE PLANT", start:0, count:12}],
   "FIXED PLANT": [{sheet:"FIXED PLANT", start:0, count:8}],
   "POWER PLANT": [{sheet:"POWER PLANT", start:0, count:11}],
-  "INFRA DAN PROJECT": [{sheet:"INFRA DAN PROJECT", start:0, count:15}],
-  "INFRA DAN PROJECT RIWANG": [{sheet:"INFRA RIWANG", start:0, count:15}],
-  "INFRA DAN PROJECT TABRU": [{sheet:"INFRA TABRU", start:0, count:15}],
-  "INFRA DAN PROJECT LORI": [{sheet:"INFRA LORI", start:0, count:15}],
-  "DREDGING": [{sheet:"DREDGING", start:0, count:1}]
+  "INFRA DAN PROJECT": [
+    {sheet:"INFRA", start:0, count:12},
+    {sheet:"PROJECT", start:12, count:4}
+  ],
+  "INFRA RIWANG": [{sheet:"INFRA RIWANG", start:0, count:16}],
+  "INFRA TABRU": [{sheet:"INFRA TABRU", start:0, count:16}],
+  "INFRA LORI": [{sheet:"INFRA LORI", start:0, count:16}]
 };
 
 /**
