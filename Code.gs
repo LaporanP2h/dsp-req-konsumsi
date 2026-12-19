@@ -447,6 +447,19 @@ function output_(data, callback) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+
+/** Jalankan sekali dari editor Apps Script untuk memunculkan izin Drive dan Spreadsheet.
+ * Tidak membuat/mengubah data pengajuan.
+ */
+function authorizeArchiveServices() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const root = DriveApp.getRootFolder();
+  Logger.log("Spreadsheet OK: " + ss.getName());
+  Logger.log("Drive OK: " + root.getName());
+  Logger.log("Izin arsip siap. Berikutnya deploy New version.");
+  return "OK - Spreadsheet dan Google Drive dapat diakses.";
+}
+
 /** Tes manual dari editor Apps Script. Tidak mengubah data. */
 function testConnection() {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
