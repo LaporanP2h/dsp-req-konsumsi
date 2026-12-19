@@ -99,8 +99,7 @@
       "PLANER",
       "ADMIN PLANER"
     ],
-    "DREDGING": [],
-    "INFRA TABRU": [
+    "INFRA DAN PROJECT": [
       "MANAGER INFRA",
       "SUPERVISOR INFRA",
       "FOREMAN INFRASTRUKTUR",
@@ -118,42 +117,7 @@
       "SUPERVISOR PROJECT",
       "OFFICER PROJECT"
     ],
-    "INFRA RIWANG": [
-      "MANAGER INFRA",
-      "SUPERVISOR INFRA",
-      "FOREMAN INFRASTRUKTUR",
-      "CHECKER & SUPPORT",
-      "DRIVER DUMP TRUCK",
-      "DRIVER WATER TRUCK",
-      "OPERATOR EXCAVATOR",
-      "OPERATOR VIBRO COMPACTOR",
-      "OPERATOR DOZER",
-      "OPERATOR GLEDER",
-      "ADMIN PCR",
-      "DRIVER JB",
-      "MANAGER PROJECT",
-      "SUPERINTENDENT PROJECT",
-      "SUPERVISOR PROJECT",
-      "OFFICER PROJECT"
-    ],
-    "INFRA LORI": [
-      "MANAGER INFRA",
-      "SUPERVISOR INFRA",
-      "FOREMAN INFRASTRUKTUR",
-      "CHECKER & SUPPORT",
-      "DRIVER DUMP TRUCK",
-      "DRIVER WATER TRUCK",
-      "OPERATOR EXCAVATOR",
-      "OPERATOR VIBRO COMPACTOR",
-      "OPERATOR DOZER",
-      "OPERATOR GLEDER",
-      "ADMIN PCR",
-      "DRIVER JB",
-      "MANAGER PROJECT",
-      "SUPERINTENDENT PROJECT",
-      "SUPERVISOR PROJECT",
-      "OFFICER PROJECT"
-    ]
+    "DREDGING": []
   },
   "forms": [
     {
@@ -202,14 +166,14 @@
       "file": "DREDGING.pdf"
     },
     {
-      "id": "INFRA TABRU",
-      "label": "INFRA TABRU",
-      "file": "INFRA TABRU.pdf"
-    },
-    {
       "id": "INFRA RIWANG",
       "label": "INFRA RIWANG",
       "file": "INFRA RIWANG.pdf"
+    },
+    {
+      "id": "INFRA TABRU",
+      "label": "INFRA TABRU",
+      "file": "INFRA TABRU.pdf"
     },
     {
       "id": "INFRA LORI",

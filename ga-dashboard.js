@@ -1,7 +1,7 @@
 const GA_API_URL = "https://script.google.com/macros/s/AKfycbwGaQlhTDcmesXemmX2xzEXUrl_YmQNRaKpSbStpu6ncU0N8KCP5B4lifH485WWZ6U/exec";
 let gaSessionToken="",gaLatest=null,gaCurrentPage="dashboard";
 const ga$=id=>document.getElementById(id);
-const gaDepartments=["GA","HR","SHE","LOGISTIK","OPERATIONAL","MOBILE PLANT","FIXED PLANT","POWER PLANT","INFRA RIWANG","INFRA TABRU","INFRA LORI"];
+const gaDepartments=["GA","HR","SHE","LOGISTIK","OPERATIONAL","MOBILE PLANT","FIXED PLANT","POWER PLANT","INFRA DAN PROJECT","INFRA DAN PROJECT RIWANG","INFRA DAN PROJECT TABRU","INFRA DAN PROJECT LORI"];
 const gaFmt=n=>Number(n||0).toLocaleString("id-ID");
 function gaJsonp(params){return new Promise((resolve,reject)=>{const cb="dspGA_"+Date.now()+"_"+Math.floor(Math.random()*1e5),script=document.createElement("script"),timer=setTimeout(()=>{delete window[cb];script.remove();reject(new Error("Koneksi habis. Periksa deployment Apps Script."));},18000);window[cb]=data=>{clearTimeout(timer);delete window[cb];script.remove();resolve(data);};script.onerror=()=>{clearTimeout(timer);delete window[cb];script.remove();reject(new Error("Tidak dapat menghubungi Apps Script."));};script.src=GA_API_URL+"?"+new URLSearchParams({...params,callback:cb});document.body.appendChild(script);});}
 function gaShowLogin(){ga$("gaLoginModal").hidden=false;ga$("gaPassword").value="";ga$("gaLoginError").textContent="";setTimeout(()=>ga$("gaPassword").focus(),80);}
