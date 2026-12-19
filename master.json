@@ -99,24 +99,6 @@
       "PLANER",
       "ADMIN PLANER"
     ],
-    "INFRA DAN PROJECT": [
-      "MANAGER INFRA",
-      "SUPERVISOR INFRA",
-      "FOREMAN INFRASTRUKTUR",
-      "CHECKER & SUPPORT",
-      "DRIVER DUMP TRUCK",
-      "DRIVER WATER TRUCK",
-      "OPERATOR EXCAVATOR",
-      "OPERATOR VIBRO COMPACTOR",
-      "OPERATOR DOZER",
-      "OPERATOR GLEDER",
-      "ADMIN PCR",
-      "DRIVER JB",
-      "MANAGER PROJECT",
-      "SUPERINTENDENT PROJECT",
-      "SUPERVISOR PROJECT",
-      "OFFICER PROJECT"
-    ],
     "DREDGING": [],
     "INFRA TABRU": [
       "MANAGER INFRA",
@@ -218,11 +200,6 @@
       "id": "DREDGING",
       "label": "DREDGING",
       "file": "DREDGING.pdf"
-    },
-    {
-      "id": "INFRA DAN PROJECT",
-      "label": "INFRA DAN PROJECT",
-      "file": "INFRA DAN PROJECT.pdf"
     },
     {
       "id": "INFRA TABRU",
