@@ -142,7 +142,24 @@
       "DRIVER DIREKSI",
       "VENDOR"
     ],
-    "INFRA DAN PROJECT": []
+    "INFRA DAN PROJECT": [
+      "MANAGER INFRA",
+      "SUPERVISOR INFRA",
+      "FOREMAN INFRASTRUKTUR",
+      "CHECKER & SUPPORT",
+      "DRIVER DUMP TRUCK",
+      "DRIVER WATER TRUCK",
+      "OPERATOR EXCAVATOR",
+      "OPERATOR VIBRO COMPACTOR",
+      "OPERATOR DOZER",
+      "OPERATOR GLEDER",
+      "ADMIN PCR",
+      "DRIVER JB",
+      "MANAGER PROJECT",
+      "SUPERINTENDENT PROJECT",
+      "SUPERVISOR PROJECT",
+      "OFFICER PROJECT"
+    ]
   },
   "forms": [
     {
