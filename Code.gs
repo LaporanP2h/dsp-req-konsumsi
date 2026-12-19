@@ -4,7 +4,7 @@
  * Form submit tetap menggunakan doPost dan API_TOKEN yang lama.
  */
 
-const SPREADSHEET_ID = "133w6vBG3E72lBe2wLBVStM-aNc9sdlyMGHQm6Zz2AeY";
+const SPREADSHEET_ID = "1em2jGSemCVbH8hZWeC9l3tZrBidEiU3ANNnmR7jdt0w";
 const API_TOKEN = "DSP-KONSUMSI-2026-RAHASIA-01";
 const GA_ADMIN_CODE = "Admin123"; // Ganti kode ini bila diperlukan.
 const GA_TOKEN_TTL_SECONDS = 21600; // 6 jam
@@ -22,16 +22,9 @@ const FORM_MAP = {
     {sheet:"INFRA", start:0, count:12},
     {sheet:"PROJECT", start:12, count:4}
   ],
-  "INFRA DAN PROJECT RIWANG": [
-    {sheet:"INFRA RIWANG", start:0, count:12}
-  ],
-  "INFRA DAN PROJECT TABRU": [
-    {sheet:"INFRA TABRU", start:0, count:12}
-  ],
-  "INFRA DAN PROJECT LORI": [
-    {sheet:"INFRA LORI", start:0, count:12},
-    {sheet:"PROJECT LORI", start:12, count:4}
-  ]
+  "PROJECT RIWANG": [{sheet:"PROJECT RIWANG", start:0, count:12}],
+  "PROJECT TABRU": [{sheet:"PROJECT TABRU", start:0, count:12}],
+  "PROJECT LORI": [{sheet:"PROJECT LORI", start:0, count:12}]
 };
 
 /**
@@ -56,9 +49,9 @@ function doGet(e) {
     }
   }
 
-  if (p.action === "departmentArchives") {
-    try { return output_({ok:true, archives:listDepartmentArchives_(p.department)}, p.callback); }
-    catch(err) { return output_({ok:false,error:err.message||String(err)}, p.callback); }
+  if (p.action === "listPdfArchives") {
+    try { return output_({ok:true, records:listPdfArchives_(p.formId)}, p.callback); }
+    catch (err) { return output_({ok:false,error:err.message||String(err),records:[]},p.callback); }
   }
 
   if (p.action === "gaDashboard") {
@@ -89,15 +82,15 @@ function doPost(e) {
 
     const data = JSON.parse(e.postData.contents || "{}");
 
+    if (data.action === "archivePdf") {
+      const result = archivePdf_(data);
+      return output_(result);
+    }
+
     // V24 request: replace matriks hari/departemen yang sama (idempotent),
     // bukan append transaksi yang akan membuat total terakumulasi.
     if (data.action === "submitRequest") {
       const result = replaceDepartmentOrder_(data);
-      if (result && result.success) upsertArchiveRecord_(data, "Pengajuan tersimpan; PDF menunggu upload");
-      return output_(result);
-    }
-    if (data.action === "saveArchivePdf") {
-      const result = saveArchivePdf_(data);
       return output_(result);
     }
 
@@ -206,8 +199,8 @@ function replaceDepartmentOrder_(data) {
     "DEP-001":"GA", "DEP-002":"HR", "DEP-003":"SHE", "DEP-004":"LOGISTIK",
     "DEP-005":"OPERATIONAL", "DEP-006":"MOBILE PLANT", "DEP-007":"FIXED PLANT",
     "DEP-008":"POWER PLANT", "DEP-009":"INFRA DAN PROJECT",
-    "DEP-011":"INFRA DAN PROJECT RIWANG", "DEP-012":"INFRA DAN PROJECT TABRU",
-    "DEP-013":"INFRA DAN PROJECT LORI", "DEP-015":"DREDGING"
+    "DEP-011":"PROJECT RIWANG", "DEP-012":"PROJECT TABRU",
+    "DEP-013":"PROJECT LORI", "DEP-015":"DREDGING"
   };
   const formId = String(data.formId || ids[String(data.department_id || "")] || "");
   const targets = FORM_MAP[formId];
@@ -417,6 +410,32 @@ function buildDashboardData_(params) {
   };
 }
 
+/** Simpan PDF pengajuan di Drive dan catat indeks arsip di sheet khusus. */
+function archivePdf_(data) {
+  if (!data.pdfBase64 || !data.fileName || !data.formId) throw new Error("Data PDF arsip tidak lengkap.");
+  const rootName = "DSP REQUEST KONSUMSI - ARSIP PDF";
+  const folders = DriveApp.getFoldersByName(rootName);
+  const root = folders.hasNext() ? folders.next() : DriveApp.createFolder(rootName);
+  const safeDept = String(data.formId).replace(/[^A-Za-z0-9_-]/g,"_");
+  const deptFolders = root.getFoldersByName(safeDept);
+  const folder = deptFolders.hasNext() ? deptFolders.next() : root.createFolder(safeDept);
+  const bytes = Utilities.base64Decode(data.pdfBase64);
+  const blob = Utilities.newBlob(bytes, "application/pdf", data.fileName);
+  const file = folder.createFile(blob);
+  file.setDescription("DSP Request Konsumsi | " + data.tanggal_konsumsi + " | " + data.dibuat_oleh + " | Request " + data.request_id);
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sheet = ss.getSheetByName("ARSIP_PDF_PENGAJUAN");
+  if (!sheet) { sheet=ss.insertSheet("ARSIP_PDF_PENGAJUAN"); sheet.appendRow(["Waktu Arsip","ID Pengajuan","Departemen/Form","Tanggal Konsumsi","Pengaju","Nama PDF","Drive File ID","URL PDF"]); }
+  sheet.appendRow([new Date(),data.request_id,data.formId,data.tanggal_konsumsi,data.dibuat_oleh,data.fileName,file.getId(),file.getUrl()]);
+  return {ok:true,message:"PDF berhasil diarsipkan.",fileId:file.getId(),url:file.getUrl()};
+}
+function listPdfArchives_(formId) {
+  const ss=SpreadsheetApp.openById(SPREADSHEET_ID),sheet=ss.getSheetByName("ARSIP_PDF_PENGAJUAN");
+  if(!sheet || sheet.getLastRow()<2) return [];
+  const rows=sheet.getRange(2,1,sheet.getLastRow()-1,8).getValues();
+  return rows.map(r=>({createdAt:r[0] instanceof Date?r[0].toISOString():String(r[0]),request_id:String(r[1]||""),formId:String(r[2]||""),tanggal_konsumsi:String(r[3]||""),dibuat_oleh:String(r[4]||""),fileName:String(r[5]||""),fileId:String(r[6]||""),url:String(r[7]||"")})).filter(r=>!formId||r.formId===String(formId)).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+}
+
 /** JSON untuk browser biasa dan JSONP untuk dashboard lintas domain. */
 function output_(data, callback) {
   const json = JSON.stringify(data);
@@ -438,40 +457,4 @@ function testConnection() {
         (ss.getSheetByName(target.sheet) ? "OK" : "TIDAK DITEMUKAN"));
     });
   });
-}
-
-
-// Arsip pengajuan departemen + PDF otomatis di Drive
-function archiveSheet_() {
-  const ss=SpreadsheetApp.openById(SPREADSHEET_ID);
-  let sh=ss.getSheetByName("ARSIP_PDF_PENGAJUAN");
-  if(!sh){sh=ss.insertSheet("ARSIP_PDF_PENGAJUAN");sh.appendRow(["REQUEST_ID","DEPARTEMEN","TANGGAL_KONSUMSI","NAMA_PENGAJU","WAKTU_AJU","STATUS","PDF_URL","FILE_ID"]);}
-  return sh;
-}
-function upsertArchiveRecord_(d,status){
-  const sh=archiveSheet_(), rows=sh.getDataRange().getValues(), id=String(d.request_id||"");
-  let row=rows.findIndex((r,i)=>i>0&&String(r[0])===id);
-  const values=[id,String(d.formId||d.department_id||""),String(d.tanggal_konsumsi||""),String(d.dibuat_oleh||""),new Date(),status,"",""];
-  if(row<0) sh.appendRow(values); else sh.getRange(row+1,1,1,8).setValues([values]);
-}
-function saveArchivePdf_(d){
-  if(!d.request_id||!d.pdf_base64||!d.file_name) throw new Error("Data PDF arsip tidak lengkap.");
-  const sh=archiveSheet_(), rows=sh.getDataRange().getValues(), id=String(d.request_id);
-  let row=rows.findIndex((r,i)=>i>0&&String(r[0])===id);
-  if(row<0) throw new Error("ID pengajuan belum tercatat. Kirim pengajuan dahulu.");
-  const rootName="DSP REQUEST KONSUMSI - ARSIP PDF";
-  const folders=DriveApp.getFoldersByName(rootName); const root=folders.hasNext()?folders.next():DriveApp.createFolder(rootName);
-  const dept=String(d.department||"DEPARTEMEN").replace(/[\\/:*?"<>|]/g,"-");
-  const dfs=root.getFoldersByName(dept); const folder=dfs.hasNext()?dfs.next():root.createFolder(dept);
-  const bytes=Utilities.base64Decode(String(d.pdf_base64));
-  const blob=Utilities.newBlob(bytes,"application/pdf",String(d.file_name));
-  const file=folder.createFile(blob);
-  sh.getRange(row+1,6,1,3).setValues([["PDF tersimpan di Drive",file.getUrl(),file.getId()]]);
-  return {success:true,url:file.getUrl(),fileId:file.getId()};
-}
-function listDepartmentArchives_(department){
-  const sh=archiveSheet_(), values=sh.getDataRange().getValues();
-  return values.slice(1).filter(r=>!department||String(r[1]).toUpperCase()===String(department).toUpperCase())
-    .map(r=>({request_id:r[0],department:r[1],tanggal_konsumsi:r[2],pengaju:r[3],waktu_aju:r[4],status:r[5],pdf_url:r[6]}))
-    .sort((a,b)=>new Date(b.waktu_aju)-new Date(a.waktu_aju));
 }

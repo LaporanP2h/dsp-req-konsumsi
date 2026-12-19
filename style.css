@@ -243,3 +243,6 @@ body.ga-dashboard-mode #gaDashboardView[hidden]{display:none!important}
 .extra-role-name{display:inline-block;max-width:100%;min-height:34px;margin:0 0 8px;font-size:13px;font-weight:750}
 .request-panel[hidden]{display:none!important}
 @media(min-width:560px){.department-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.revision-tools{display:flex;flex-direction:column;gap:7px;margin:12px 0 16px}.revision-tools small{color:var(--muted,#64748b);font-size:.78rem;line-height:1.45}
+
+.archive-panel{margin-top:14px;padding:16px;border:1px solid #dbe5ef;border-radius:16px;background:#f8fbff}.archive-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.archive-head h3{margin:0 0 12px;font-size:17px}.archive-list{display:grid;gap:10px;margin-top:12px}.archive-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;border:1px solid #dce6f0;border-radius:12px;background:white}.archive-item div{display:grid;gap:4px}.archive-item small{color:#64748b;font-size:12px}.archive-link{font-size:12px;font-weight:800;color:#12629b;text-decoration:none;white-space:nowrap}@media(max-width:520px){.archive-item{align-items:flex-start;flex-direction:column}.archive-link{white-space:normal}}

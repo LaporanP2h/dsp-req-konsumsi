@@ -9,10 +9,11 @@
 </header>
 <main>
 <section id="departmentPicker" class="panel dept-picker"><h2>Pilih Departemen</h2><p class="hint">Pilih departemen untuk membuka formulir pengajuan konsumsi.</p><div id="departmentCards" class="department-cards"></div></section>
-<section class="panel request-panel" hidden><div class="form-heading"><button type="button" id="changeDepartment" class="light">← Ganti Departemen</button><button type="button" id="openDeptArchive" class="light">▤ Dashboard / Arsip</button><span id="selectedDepartment" class="dept-pill"></span></div><h2>Formulir Pengajuan</h2>
+<section class="panel request-panel" hidden><div class="form-heading"><button type="button" id="changeDepartment" class="light">← Ganti Departemen</button><span id="selectedDepartment" class="dept-pill"></span></div><h2>Formulir Pengajuan</h2>
 <label>Pilih formulir sesuai lembar yang digunakan<select id="form"></select></label>
 <label>Tanggal pengajuan<input id="date" type="date"></label>
 <label>Nama pengaju <small>(akan diisi di dalam tanda kurung pada PDF asli)</small><input id="author" placeholder="Nama lengkap"></label>
+<div class="revision-tools"><button type="button" id="loadRevision" class="light" hidden>↻ Revisi Pengajuan Sebelumnya</button><small id="revisionHint" hidden>Revisi muncul setelah pengajuan pertama berhasil dikirim.</small></div>
 <div id="roleRows"></div><button type="button" id="addRoleRow" class="light add-row">＋ Tambah baris jabatan</button><div class="totals" id="totals"></div></section>
 <section class="panel request-panel" hidden><h2>Nama penerima</h2><div class="grid2" id="receivers"></div></section>
 <section class="panel request-panel" hidden><h2>Tanda tangan</h2><p class="hint">Area tanda tangan dibuat ringkas agar goresan tetap rapi. Gunakan jari atau stylus; tanda tangan dapat dikosongkan jika akan ditandatangani manual.</p>
@@ -26,9 +27,8 @@
 <section class="panel excel-panel request-panel" hidden><h2>Integrasi Google Spreadsheet</h2>
 <p class="hint">Setelah pengajuan, data dikirim ke Google Spreadsheet dan PDF formulir asli disiapkan untuk dibagikan melalui WhatsApp.</p>
 <button class="primary" id="mainAction" type="button">Ajukan</button>
-<button class="light" id="downloadPdfAction" type="button" hidden>Download PDF</button>
+<button class="light" id="downloadPdfAction" type="button" hidden>Download PDF</button><button class="light" id="openArchive" type="button">▤ Dashboard & Arsip PDF Departemen</button>
 <p class="hint">Klik Ajukan untuk mengirim data dan menyiapkan PDF. Setelah diterima, tombol berubah menjadi Kirim PDF Pengajuan ke GA dan tombol Download PDF akan tersedia.</p></section>
-<section id="deptArchiveView" class="panel" hidden><div class="form-heading"><button id="archiveBack" class="light" type="button">← Kembali ke Form</button><span class="dept-pill" id="archiveDeptTitle"></span></div><h2>Arsip Pengajuan Departemen</h2><div class="grid2"><label>Filter tanggal<input id="archiveDateFilter" type="date"></label><label>Cari nama pengaju<input id="archiveSearch" type="search" placeholder="Nama pengaju / ID"></label></div><div id="archiveList"><p class="hint">Memuat arsip...</p></div></section>
 <p id="status" class="hint" aria-live="polite"></p>
 <section id="gaDashboardView" class="ga-view" hidden>
 <div class="ga-app">
