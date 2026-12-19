@@ -141,7 +141,8 @@
       "DIREKSI",
       "DRIVER DIREKSI",
       "VENDOR"
-    ]
+    ],
+    "INFRA DAN PROJECT": []
   },
   "forms": [
     {
@@ -188,6 +189,11 @@
       "id": "DREDGING",
       "label": "DREDGING",
       "file": "DREDGING.pdf"
+    },
+    {
+      "id": "INFRA DAN PROJECT",
+      "label": "INFRA DAN PROJECT",
+      "file": "INFRA DAN PROJECT.pdf"
     },
     {
       "id": "PROJECT RIWANG",
