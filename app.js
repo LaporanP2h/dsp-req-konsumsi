@@ -14,63 +14,29 @@ async function init(){
   document.querySelectorAll("[data-import]").forEach(b=>b.onclick=()=>pasteOrChoose(b.dataset.import));
   document.querySelectorAll("[data-camera]").forEach(b=>b.onclick=()=>{const input=$("file-"+b.dataset.camera);input.setAttribute("capture","environment");input.click();});
   ["sigAuthor","sigReceiver"].forEach(id=>$("file-"+id).addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)processSignatureFile(id,f);e.target.value="";}));
-  $("openArchive").onclick=openArchive;$("closeArchive").onclick=()=>$("archivePanel").hidden=true;$("archiveSearch").oninput=renderArchiveList;$("archiveDept").onchange=renderArchiveList;
-  $("archiveDept").innerHTML=master.forms.map(f=>`<option value="${f.id}">${f.label}</option>`).join("");
-  $("date").onchange=refreshRevisionButton;$("author").oninput=refreshRevisionButton;$("form").onchange=refreshRevisionButton;
   setupSig("sigAuthor"); setupSig("sigReceiver");
   $("mainAction").onclick=handleMainAction;
   $("downloadPdfAction").onclick=downloadPDF;
-  $("loadRevision").onclick=loadPreviousSubmission;
+  $("openDeptArchive").onclick=openDepartmentArchive;
+  $("archiveBack").onclick=()=>{$("deptArchiveView").hidden=true;document.querySelectorAll(".request-panel").forEach(x=>x.hidden=false);};
+  $("archiveDateFilter").oninput=renderArchiveList; $("archiveSearch").oninput=renderArchiveList;
 }
 function selectDepartment(id){
   $("form").value=id;extraRoles=[];$("departmentPicker").hidden=true;
   document.querySelectorAll(".request-panel").forEach(x=>x.hidden=false);
   const label=master.forms.find(f=>f.id===id)?.label||id;$("selectedDepartment").textContent=label;
-  renderRoles();renderReceivers();refreshRevisionButton();window.scrollTo({top:0,behavior:"smooth"});
+  renderRoles();renderReceivers();window.scrollTo({top:0,behavior:"smooth"});
 }
 function getRoles(){const id=$("form").value;return [...(master.departments[id]||master.departments["INFRA DAN PROJECT"]||[]),...extraRoles];}
 function renderRoles(){
-  // Simpan nilai form yang sudah diketik sebelum merender ulang daftar jabatan.
-  // Bug lama: klik "Tambah Jabatan" membangun ulang seluruh DOM dan menghapus
-  // angka Supervisor/role lain yang sudah diisi, sehingga hanya role terakhir terkirim.
-  const previousValues={};
-  $("roleRows").querySelectorAll('input[id^="v-"]').forEach(input=>{
-    previousValues[input.id]=input.value;
-  });
   const roles=getRoles();
-  $("roleRows").innerHTML=roles.map((r,i)=>`<div class="role"><strong>${i+1}. ${i<(master.departments[$("form").value]||[]).length?r:`<input class="extra-role-name" data-extra="${i-(master.departments[$("form").value]||[]).length}" value="${String(r||"").replace(/&/g,"&amp;").replace(/\"/g,"&quot;").replace(/</g,"&lt;")}" aria-label="Nama jabatan tambahan" placeholder="Nama jabatan">`}</strong><div class="mealgrid">${mealNames.flatMap((m,mi)=>kinds.map((k,ki)=>`<label>${m} ${k}<input type="number" min="0" step="1" value="" id="v-${i}-${mi*2+ki}" placeholder="0" inputmode="numeric"></label>`)).join("")}</div></div>`).join("");
+  $("roleRows").innerHTML=roles.map((r,i)=>`<div class="role"><strong>${i+1}. ${i<(master.departments[$("form").value]||[]).length?r:`<input class="extra-role-name" data-extra="${i-(master.departments[$("form").value]||[]).length}" value="${r}" aria-label="Nama jabatan tambahan" placeholder="Nama jabatan">`}</strong><div class="mealgrid">${mealNames.flatMap((m,mi)=>kinds.map((k,ki)=>`<label>${m} ${k}<input type="number" min="0" step="1" value="" id="v-${i}-${mi*2+ki}" placeholder="0" inputmode="numeric"></label>`)).join("")}</div></div>`).join("");
   $("roleRows").querySelectorAll(".extra-role-name").forEach(x=>x.addEventListener("input",()=>{const n=Number(x.dataset.extra);extraRoles[n]=x.value;}));
-  $("roleRows").querySelectorAll('input[id^="v-"]').forEach(input=>{
-    if(Object.prototype.hasOwnProperty.call(previousValues,input.id)) input.value=previousValues[input.id];
-    input.addEventListener("input",calcTotals);
-  });
-  calcTotals();
+  $("roleRows").querySelectorAll("input").forEach(x=>x.addEventListener("input",calcTotals)); calcTotals();
 }
 function renderReceivers(){
   $("receivers").innerHTML=["Pagi","Siang","Malam","Shift 2"].map((n,i)=>`<label>Diterima oleh — ${n}<input id="receiver${i}" placeholder="Nama penerima"></label>`).join("");
 }
-function loadPreviousSubmission(){
-  const formId=$("form").value, date=$("date").value, author=$("author").value.trim();
-  if(!date){alert("Pilih tanggal konsumsi terlebih dahulu.");return;}
-  if(!author){alert("Isi nama pengaju terlebih dahulu agar pengajuan sebelumnya bisa dicari.");return;}
-  const orderKey=`DSP_ORDER_${formId}_${date}_${author.toLowerCase().replace(/[^a-z0-9]+/g,"_")}`;
-  const saved=localStorage.getItem(orderKey+"_DATA");
-  if(!saved){alert("Data pengajuan sebelumnya tidak ditemukan di perangkat/browser ini. Pastikan formulir, tanggal, dan nama pengaju sama dengan pengajuan awal.");return;}
-  let payload;try{payload=JSON.parse(saved);}catch(e){alert("Data pengajuan tersimpan tidak dapat dibaca.");return;}
-  const base=master.departments[formId]||master.departments["INFRA DAN PROJECT"]||[];
-  const extras=[...new Set((payload.items||[]).map(x=>String(x.nama_jabatan||"").trim()).filter(n=>n&&!base.includes(n)))];
-  extraRoles=extras;renderRoles();
-  const roles=getRoles();
-  roles.forEach((name,i)=>V24_MEALS.forEach((meal,m)=>{
-    const item=(payload.items||[]).find(x=>String(x.nama_jabatan||"").trim()===name&&String(x.periode_makan||"")===meal);
-    $("v-"+i+"-"+(m*2)).value=item?Number(item.jumlah_kotak)||0:0;
-    $("v-"+i+"-"+(m*2+1)).value=item?Number(item.jumlah_bungkus)||0:0;
-  }));
-  calcTotals();submissionReady=false;$ ("mainAction").textContent="Simpan Revisi & Siapkan PDF";$ ("downloadPdfAction").hidden=true;
-  $("status").textContent="Pengajuan sebelumnya berhasil dimuat. Ubah angka yang diperlukan lalu tekan Simpan Revisi & Siapkan PDF.";
-  alert("Pengajuan sebelumnya berhasil dimuat. Silakan edit angka lalu simpan revisi.");
-}
-
 function calcTotals(){
   const roles=getRoles();
   let t=Array(8).fill(0);
@@ -80,7 +46,7 @@ function calcTotals(){
 }
 
 // Integrasi backend DSP Request Konsumsi V24.
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxk8tm2Xvp2F07q4tezqjGGuuJOz5N8JGnCyuGH_4kLaF0C4Ipwt0QBpJd08bw5rrGqw/exec";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwwYwDn3RMPUr3ZDm8LHK9IgZxPEE-qAdiuOHcdn4EUGKclZkXVMcfnxl6ohfCeLWADjw/exec";
 
 // Pemetaan ke MASTER_DEPARTEMEN pada database V24.
 // Form INFRA/PROJECT dan lokasi turunannya memakai ID master yang berbeda.
@@ -89,9 +55,9 @@ const DEPARTMENT_ID_MAP = {
   "OPERATIONAL":"DEP-005", "MOBILE PLANT":"DEP-006", "FIXED PLANT":"DEP-007",
   "POWER PLANT":"DEP-008", "DREDGING":"DEP-015",
   "INFRA DAN PROJECT":"DEP-009",
-  "PROJECT RIWANG":"DEP-011",
-  "PROJECT TABRU":"DEP-012",
-  "PROJECT LORI":"DEP-013"
+  "INFRA DAN PROJECT RIWANG":"DEP-011",
+  "INFRA DAN PROJECT TABRU":"DEP-012",
+  "INFRA DAN PROJECT LORI":"DEP-013"
 };
 const V24_MEALS = ["Pagi", "Siang", "Sore", "Shift 2"];
 let submissionReady=false;
@@ -127,6 +93,7 @@ async function handleMainAction(){
   const orderKey=`DSP_ORDER_${formId}_${date}_${author.toLowerCase().replace(/[^a-z0-9]+/g,"_")}`;
   let requestId=localStorage.getItem(orderKey);
   if(!requestId){ requestId=(crypto.randomUUID?crypto.randomUUID():`DSP-${Date.now()}-${Math.random().toString(36).slice(2,8)}`); localStorage.setItem(orderKey,requestId); }
+  lastSubmissionId=requestId;
   const payload={
     action:"submitRequest",
     request_id:requestId,
@@ -137,7 +104,6 @@ async function handleMainAction(){
     catatan_departemen:"",
     items:items
   };
-  localStorage.setItem(orderKey+"_DATA",JSON.stringify(payload));
   btn.disabled=true; btn.textContent="Mengirim…";
   $("status").textContent="Mengirim pengajuan ke database V24 dan menyiapkan PDF…";
   try{
@@ -145,13 +111,12 @@ async function handleMainAction(){
     // membaca body respons. Karena itu status simpan harus diverifikasi di Google Sheets.
     await fetch(GOOGLE_SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
     await makePDF();
-    await archivePDF(payload);
+    await uploadArchivePdf();
     submissionReady=true;
-    $("loadRevision").hidden=false;$("revisionHint").hidden=false;
     btn.textContent="Bagikan PDF Pengajuan";
     $("downloadPdfAction").hidden=false;
-    $("status").textContent="Pengajuan dikirim dan PDF disiapkan. Permintaan arsip PDF juga dikirim ke Google Drive.";
-    alert("Pengajuan dikirim. PDF siap dibagikan dan diarsipkan ke Google Drive. Pastikan Apps Script sudah diperbarui dan diizinkan mengakses Drive.");
+    $("status").textContent="Permintaan pengiriman sudah dikirim. PDF lokal siap. Verifikasi baris PENGAJUAN dan DETAIL_PENGAJUAN_VERSI di Google Sheets sebelum menganggap transaksi tersimpan.";
+    alert("Permintaan pengajuan sudah dikirim dan PDF disiapkan. Karena browser tidak dapat membaca balasan Apps Script pada mode no-cors, periksa tab PENGAJUAN dan DETAIL_PENGAJUAN_VERSI di Google Sheets untuk memastikan data benar-benar tersimpan.");
   }catch(err){
     btn.textContent="Ajukan";
     $("status").textContent="Pengajuan/PDF gagal diproses: "+err.message;
@@ -292,31 +257,6 @@ async function makePDF(){
   lastPdfName=`DSP_Konsumsi_${safe}_${date||"tanggal"}.pdf`;
   return {blob:lastPdfBlob,name:lastPdfName};
 }
-function refreshRevisionButton(){
-  const formId=$("form").value,date=$("date").value,author=$("author").value.trim();
-  const key=`DSP_ORDER_${formId}_${date}_${author.toLowerCase().replace(/[^a-z0-9]+/g,"_")}`;
-  const exists=!!localStorage.getItem(key+"_DATA");
-  $("loadRevision").hidden=!exists;$("revisionHint").hidden=!exists;
-}
-async function archivePDF(payload){
-  if(!lastPdfBytes)return;
-  const bytes=new Uint8Array(lastPdfBytes);let binary="";for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
-  const archive={action:"archivePdf",request_id:payload.request_id,formId:payload.formId,tanggal_konsumsi:payload.tanggal_konsumsi,dibuat_oleh:payload.dibuat_oleh,fileName:lastPdfName,pdfBase64:btoa(binary)};
-  await fetch(GOOGLE_SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(archive)});
-}
-let archiveRecords=[];
-function openArchive(){
-  $("archivePanel").hidden=false;$ ("archiveDept").value=$("form").value;$ ("archiveStatus").textContent="Mengambil daftar arsip dari Google Drive...";$ ("archiveList").innerHTML="";
-  const callback="DSPArchiveCallback";window[callback]=data=>{archiveRecords=data.records||[];$ ("archiveStatus").textContent=data.ok?`Arsip tersedia: ${archiveRecords.length} file PDF`:(data.error||"Arsip gagal dimuat.");renderArchiveList();delete window[callback];};
-  const url=`${GOOGLE_SCRIPT_URL}?action=listPdfArchives&formId=${encodeURIComponent($("form").value)}&callback=${callback}&_=${Date.now()}`;
-  const script=document.createElement("script");script.src=url;script.onerror=()=>{$("archiveStatus").textContent="Gagal menghubungkan arsip. Periksa deployment Apps Script.";};document.body.appendChild(script);setTimeout(()=>script.remove(),10000);
-}
-function renderArchiveList(){
-  const dept=$("archiveDept").value||$("form").value,query=$("archiveSearch").value.toLowerCase();
-  const rows=archiveRecords.filter(r=>(!dept||r.formId===dept)&&(`${r.tanggal_konsumsi} ${r.dibuat_oleh} ${r.fileName} ${r.formId}`).toLowerCase().includes(query)).sort((a,b)=>(b.createdAt||b.tanggal_konsumsi).localeCompare(a.createdAt||a.tanggal_konsumsi));
-  $("archiveList").innerHTML=rows.length?rows.map(r=>`<article class="archive-item"><div><strong>${escapeHtml(r.tanggal_konsumsi||"")}</strong><small>${escapeHtml(r.dibuat_oleh||"")} · ${escapeHtml(r.formId||"")}</small><small>${escapeHtml(r.fileName||"")}</small></div><a class="archive-link" href="${r.url}" target="_blank" rel="noopener">Buka / Download PDF ↗</a></article>`).join(""):`<p class="hint">Tidak ada arsip yang cocok.</p>`;
-}
-function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function downloadPDF(){
   if(!lastPdfBlob){alert("PDF belum tersedia. Ajukan terlebih dahulu.");return;}
   const url=URL.createObjectURL(lastPdfBlob),a=document.createElement("a");
@@ -337,3 +277,21 @@ async function sharePDF(){
   }
 }
 init().catch(e=>$("status").textContent="Gagal memuat aplikasi: "+e.message);
+
+let departmentArchiveRows=[];
+function jsonp(url){return new Promise((resolve,reject)=>{const cb="dspArchiveCb"+Date.now();const script=document.createElement("script");window[cb]=data=>{resolve(data);delete window[cb];script.remove();};script.onerror=()=>{reject(Error("Gagal membaca arsip dari Apps Script"));delete window[cb];script.remove();};script.src=url+"&callback="+cb;document.body.appendChild(script);});}
+async function openDepartmentArchive(){
+ const dept=$("form").value; document.querySelectorAll(".request-panel").forEach(x=>x.hidden=true); $("deptArchiveView").hidden=false; $("archiveDeptTitle").textContent=master.forms.find(f=>f.id===dept)?.label||dept; $("archiveList").innerHTML="<p class='hint'>Memuat arsip pengajuan...</p>";
+ try{const data=await jsonp(GOOGLE_SCRIPT_URL+"?action=departmentArchives&department="+encodeURIComponent(dept));if(!data.ok)throw Error(data.error||"Gagal memuat");departmentArchiveRows=data.archives||[];renderArchiveList();}
+ catch(e){$("archiveList").innerHTML="<p class='hint'>Arsip belum dapat dimuat. Pastikan Apps Script versi arsip sudah di-deploy.</p>";}
+}
+function renderArchiveList(){const date=$('archiveDateFilter').value, q=$('archiveSearch').value.toLowerCase();const rows=departmentArchiveRows.filter(r=>(!date||String(r.tanggal_konsumsi).slice(0,10)===date)&&(!q||String(r.pengaju+" "+r.request_id).toLowerCase().includes(q)));if(!rows.length){$('archiveList').innerHTML="<p class='hint'>Belum ada pengajuan tersimpan untuk filter ini.</p>";return;}
+ $('archiveList').innerHTML=rows.map(r=>`<article class="ga-card" style="margin:12px 0;padding:16px"><b>${escapeHtml(r.department||'Departemen')}</b><p>Tanggal konsumsi: ${escapeHtml(String(r.tanggal_konsumsi||''))}</p><p>Pengaju: ${escapeHtml(r.pengaju||'—')}</p><p>Status: ${escapeHtml(r.status||'Tersimpan')}</p>${r.pdf_url?`<a class="primary" href="${r.pdf_url}" target="_blank" rel="noopener">Lihat / Download PDF</a>`:'<span class="hint">PDF sedang diproses / belum tersimpan</span>'}</article>`).join("");}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function uploadArchivePdf(){
+ if(!lastPdfBlob||!lastSubmissionId)return;
+ const base64=await new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(String(fr.result).split(',')[1]);fr.onerror=reject;fr.readAsDataURL(lastPdfBlob);});
+ const payload={action:"saveArchivePdf",request_id:lastSubmissionId,department:$('form').value,file_name:lastPdfName,pdf_base64:base64};
+ await fetch(GOOGLE_SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+ // Browser no-cors tidak dapat membaca hasil server; status akan terverifikasi pada dashboard setelah Drive/Sheet update.
+}
