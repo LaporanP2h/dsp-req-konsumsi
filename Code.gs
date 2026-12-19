@@ -4,7 +4,7 @@
  * Form submit tetap menggunakan doPost dan API_TOKEN yang lama.
  */
 
-const SPREADSHEET_ID = "133w6vBG3E72lBe2wLBVStM-aNc9sdlyMGHQm6Zz2AeY";
+const SPREADSHEET_ID = "1VRQGVTu3Ab2mCQo3UJj4IQ9_4Qsng5Hlg74ubTTRrMQ";
 const API_TOKEN = "DSP-KONSUMSI-2026-RAHASIA-01";
 const GA_ADMIN_CODE = "Admin123"; // Ganti kode ini bila diperlukan.
 const GA_TOKEN_TTL_SECONDS = 21600; // 6 jam
