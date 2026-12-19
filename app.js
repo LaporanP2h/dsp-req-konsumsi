@@ -14,6 +14,9 @@ async function init(){
   document.querySelectorAll("[data-import]").forEach(b=>b.onclick=()=>pasteOrChoose(b.dataset.import));
   document.querySelectorAll("[data-camera]").forEach(b=>b.onclick=()=>{const input=$("file-"+b.dataset.camera);input.setAttribute("capture","environment");input.click();});
   ["sigAuthor","sigReceiver"].forEach(id=>$("file-"+id).addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)processSignatureFile(id,f);e.target.value="";}));
+  $("openArchive").onclick=openArchive;$("closeArchive").onclick=()=>$("archivePanel").hidden=true;$("archiveSearch").oninput=renderArchiveList;$("archiveDept").onchange=renderArchiveList;
+  $("archiveDept").innerHTML=master.forms.map(f=>`<option value="${f.id}">${f.label}</option>`).join("");
+  $("date").onchange=refreshRevisionButton;$("author").oninput=refreshRevisionButton;$("form").onchange=refreshRevisionButton;
   setupSig("sigAuthor"); setupSig("sigReceiver");
   $("mainAction").onclick=handleMainAction;
   $("downloadPdfAction").onclick=downloadPDF;
@@ -23,7 +26,7 @@ function selectDepartment(id){
   $("form").value=id;extraRoles=[];$("departmentPicker").hidden=true;
   document.querySelectorAll(".request-panel").forEach(x=>x.hidden=false);
   const label=master.forms.find(f=>f.id===id)?.label||id;$("selectedDepartment").textContent=label;
-  renderRoles();renderReceivers();window.scrollTo({top:0,behavior:"smooth"});
+  renderRoles();renderReceivers();refreshRevisionButton();window.scrollTo({top:0,behavior:"smooth"});
 }
 function getRoles(){const id=$("form").value;return [...(master.departments[id]||master.departments["INFRA DAN PROJECT"]||[]),...extraRoles];}
 function renderRoles(){
@@ -142,11 +145,13 @@ async function handleMainAction(){
     // membaca body respons. Karena itu status simpan harus diverifikasi di Google Sheets.
     await fetch(GOOGLE_SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
     await makePDF();
+    await archivePDF(payload);
     submissionReady=true;
+    $("loadRevision").hidden=false;$("revisionHint").hidden=false;
     btn.textContent="Bagikan PDF Pengajuan";
     $("downloadPdfAction").hidden=false;
-    $("status").textContent="Permintaan pengiriman sudah dikirim. PDF lokal siap. Verifikasi baris PENGAJUAN dan DETAIL_PENGAJUAN_VERSI di Google Sheets sebelum menganggap transaksi tersimpan.";
-    alert("Permintaan pengajuan sudah dikirim dan PDF disiapkan. Karena browser tidak dapat membaca balasan Apps Script pada mode no-cors, periksa tab PENGAJUAN dan DETAIL_PENGAJUAN_VERSI di Google Sheets untuk memastikan data benar-benar tersimpan.");
+    $("status").textContent="Pengajuan dikirim dan PDF disiapkan. Permintaan arsip PDF juga dikirim ke Google Drive.";
+    alert("Pengajuan dikirim. PDF siap dibagikan dan diarsipkan ke Google Drive. Pastikan Apps Script sudah diperbarui dan diizinkan mengakses Drive.");
   }catch(err){
     btn.textContent="Ajukan";
     $("status").textContent="Pengajuan/PDF gagal diproses: "+err.message;
@@ -287,6 +292,31 @@ async function makePDF(){
   lastPdfName=`DSP_Konsumsi_${safe}_${date||"tanggal"}.pdf`;
   return {blob:lastPdfBlob,name:lastPdfName};
 }
+function refreshRevisionButton(){
+  const formId=$("form").value,date=$("date").value,author=$("author").value.trim();
+  const key=`DSP_ORDER_${formId}_${date}_${author.toLowerCase().replace(/[^a-z0-9]+/g,"_")}`;
+  const exists=!!localStorage.getItem(key+"_DATA");
+  $("loadRevision").hidden=!exists;$("revisionHint").hidden=!exists;
+}
+async function archivePDF(payload){
+  if(!lastPdfBytes)return;
+  const bytes=new Uint8Array(lastPdfBytes);let binary="";for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
+  const archive={action:"archivePdf",request_id:payload.request_id,formId:payload.formId,tanggal_konsumsi:payload.tanggal_konsumsi,dibuat_oleh:payload.dibuat_oleh,fileName:lastPdfName,pdfBase64:btoa(binary)};
+  await fetch(GOOGLE_SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(archive)});
+}
+let archiveRecords=[];
+function openArchive(){
+  $("archivePanel").hidden=false;$ ("archiveDept").value=$("form").value;$ ("archiveStatus").textContent="Mengambil daftar arsip dari Google Drive...";$ ("archiveList").innerHTML="";
+  const callback="DSPArchiveCallback";window[callback]=data=>{archiveRecords=data.records||[];$ ("archiveStatus").textContent=data.ok?`Arsip tersedia: ${archiveRecords.length} file PDF`:(data.error||"Arsip gagal dimuat.");renderArchiveList();delete window[callback];};
+  const url=`${GOOGLE_SCRIPT_URL}?action=listPdfArchives&formId=${encodeURIComponent($("form").value)}&callback=${callback}&_=${Date.now()}`;
+  const script=document.createElement("script");script.src=url;script.onerror=()=>{$("archiveStatus").textContent="Gagal menghubungkan arsip. Periksa deployment Apps Script.";};document.body.appendChild(script);setTimeout(()=>script.remove(),10000);
+}
+function renderArchiveList(){
+  const dept=$("archiveDept").value||$("form").value,query=$("archiveSearch").value.toLowerCase();
+  const rows=archiveRecords.filter(r=>(!dept||r.formId===dept)&&(`${r.tanggal_konsumsi} ${r.dibuat_oleh} ${r.fileName} ${r.formId}`).toLowerCase().includes(query)).sort((a,b)=>(b.createdAt||b.tanggal_konsumsi).localeCompare(a.createdAt||a.tanggal_konsumsi));
+  $("archiveList").innerHTML=rows.length?rows.map(r=>`<article class="archive-item"><div><strong>${escapeHtml(r.tanggal_konsumsi||"")}</strong><small>${escapeHtml(r.dibuat_oleh||"")} · ${escapeHtml(r.formId||"")}</small><small>${escapeHtml(r.fileName||"")}</small></div><a class="archive-link" href="${r.url}" target="_blank" rel="noopener">Buka / Download PDF ↗</a></article>`).join(""):`<p class="hint">Tidak ada arsip yang cocok.</p>`;
+}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function downloadPDF(){
   if(!lastPdfBlob){alert("PDF belum tersedia. Ajukan terlebih dahulu.");return;}
   const url=URL.createObjectURL(lastPdfBlob),a=document.createElement("a");

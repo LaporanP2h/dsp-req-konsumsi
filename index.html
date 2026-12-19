@@ -13,7 +13,7 @@
 <label>Pilih formulir sesuai lembar yang digunakan<select id="form"></select></label>
 <label>Tanggal pengajuan<input id="date" type="date"></label>
 <label>Nama pengaju <small>(akan diisi di dalam tanda kurung pada PDF asli)</small><input id="author" placeholder="Nama lengkap"></label>
-<div class="revision-tools"><button type="button" id="loadRevision" class="light">↻ Revisi Pengajuan Sebelumnya</button><small>Memuat pengajuan tersimpan di perangkat ini untuk tanggal, formulir, dan nama pengaju yang sama.</small></div>
+<div class="revision-tools"><button type="button" id="loadRevision" class="light" hidden>↻ Revisi Pengajuan Sebelumnya</button><small id="revisionHint" hidden>Revisi muncul setelah pengajuan pertama berhasil dikirim.</small></div>
 <div id="roleRows"></div><button type="button" id="addRoleRow" class="light add-row">＋ Tambah baris jabatan</button><div class="totals" id="totals"></div></section>
 <section class="panel request-panel" hidden><h2>Nama penerima</h2><div class="grid2" id="receivers"></div></section>
 <section class="panel request-panel" hidden><h2>Tanda tangan</h2><p class="hint">Area tanda tangan dibuat ringkas agar goresan tetap rapi. Gunakan jari atau stylus; tanda tangan dapat dikosongkan jika akan ditandatangani manual.</p>
@@ -27,7 +27,7 @@
 <section class="panel excel-panel request-panel" hidden><h2>Integrasi Google Spreadsheet</h2>
 <p class="hint">Setelah pengajuan, data dikirim ke Google Spreadsheet dan PDF formulir asli disiapkan untuk dibagikan melalui WhatsApp.</p>
 <button class="primary" id="mainAction" type="button">Ajukan</button>
-<button class="light" id="downloadPdfAction" type="button" hidden>Download PDF</button>
+<button class="light" id="downloadPdfAction" type="button" hidden>Download PDF</button><button class="light" id="openArchive" type="button">▤ Dashboard & Arsip PDF Departemen</button><section id="archivePanel" class="archive-panel" hidden><div class="archive-head"><h3>Dashboard & Arsip Pengajuan</h3><button type="button" id="closeArchive" class="light">Tutup</button></div><div class="grid2"><label>Cari tanggal / pengaju<input id="archiveSearch" type="search" placeholder="Contoh: 2026-12-19 atau Ahnan"></label><label>Departemen<select id="archiveDept"></select></label></div><p id="archiveStatus" class="hint">Memuat arsip PDF dari Google Drive...</p><div id="archiveList" class="archive-list"></div></section>
 <p class="hint">Klik Ajukan untuk mengirim data dan menyiapkan PDF. Setelah diterima, tombol berubah menjadi Kirim PDF Pengajuan ke GA dan tombol Download PDF akan tersedia.</p></section>
 <p id="status" class="hint" aria-live="polite"></p>
 <section id="gaDashboardView" class="ga-view" hidden>

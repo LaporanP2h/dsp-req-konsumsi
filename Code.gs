@@ -49,6 +49,11 @@ function doGet(e) {
     }
   }
 
+  if (p.action === "listPdfArchives") {
+    try { return output_({ok:true, records:listPdfArchives_(p.formId)}, p.callback); }
+    catch (err) { return output_({ok:false,error:err.message||String(err),records:[]},p.callback); }
+  }
+
   if (p.action === "gaDashboard") {
     try {
       assertDashboardToken_(p.token);
@@ -76,6 +81,11 @@ function doPost(e) {
     lock.waitLock(20000);
 
     const data = JSON.parse(e.postData.contents || "{}");
+
+    if (data.action === "archivePdf") {
+      const result = archivePdf_(data);
+      return output_(result);
+    }
 
     // V24 request: replace matriks hari/departemen yang sama (idempotent),
     // bukan append transaksi yang akan membuat total terakumulasi.
@@ -398,6 +408,32 @@ function buildDashboardData_(params) {
     monthly:[{label:"2026-12",value:monthTotal}],
     message:"Data dibaca langsung dari tab departemen pada spreadsheet Request Konsumsi."
   };
+}
+
+/** Simpan PDF pengajuan di Drive dan catat indeks arsip di sheet khusus. */
+function archivePdf_(data) {
+  if (!data.pdfBase64 || !data.fileName || !data.formId) throw new Error("Data PDF arsip tidak lengkap.");
+  const rootName = "DSP REQUEST KONSUMSI - ARSIP PDF";
+  const folders = DriveApp.getFoldersByName(rootName);
+  const root = folders.hasNext() ? folders.next() : DriveApp.createFolder(rootName);
+  const safeDept = String(data.formId).replace(/[^A-Za-z0-9_-]/g,"_");
+  const deptFolders = root.getFoldersByName(safeDept);
+  const folder = deptFolders.hasNext() ? deptFolders.next() : root.createFolder(safeDept);
+  const bytes = Utilities.base64Decode(data.pdfBase64);
+  const blob = Utilities.newBlob(bytes, "application/pdf", data.fileName);
+  const file = folder.createFile(blob);
+  file.setDescription("DSP Request Konsumsi | " + data.tanggal_konsumsi + " | " + data.dibuat_oleh + " | Request " + data.request_id);
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sheet = ss.getSheetByName("ARSIP_PDF_PENGAJUAN");
+  if (!sheet) { sheet=ss.insertSheet("ARSIP_PDF_PENGAJUAN"); sheet.appendRow(["Waktu Arsip","ID Pengajuan","Departemen/Form","Tanggal Konsumsi","Pengaju","Nama PDF","Drive File ID","URL PDF"]); }
+  sheet.appendRow([new Date(),data.request_id,data.formId,data.tanggal_konsumsi,data.dibuat_oleh,data.fileName,file.getId(),file.getUrl()]);
+  return {ok:true,message:"PDF berhasil diarsipkan.",fileId:file.getId(),url:file.getUrl()};
+}
+function listPdfArchives_(formId) {
+  const ss=SpreadsheetApp.openById(SPREADSHEET_ID),sheet=ss.getSheetByName("ARSIP_PDF_PENGAJUAN");
+  if(!sheet || sheet.getLastRow()<2) return [];
+  const rows=sheet.getRange(2,1,sheet.getLastRow()-1,8).getValues();
+  return rows.map(r=>({createdAt:r[0] instanceof Date?r[0].toISOString():String(r[0]),request_id:String(r[1]||""),formId:String(r[2]||""),tanggal_konsumsi:String(r[3]||""),dibuat_oleh:String(r[4]||""),fileName:String(r[5]||""),fileId:String(r[6]||""),url:String(r[7]||"")})).filter(r=>!formId||r.formId===String(formId)).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
 }
 
 /** JSON untuk browser biasa dan JSONP untuk dashboard lintas domain. */
