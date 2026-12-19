@@ -22,16 +22,9 @@ const FORM_MAP = {
     {sheet:"INFRA", start:0, count:12},
     {sheet:"PROJECT", start:12, count:4}
   ],
-  "INFRA DAN PROJECT RIWANG": [
-    {sheet:"INFRA RIWANG", start:0, count:12}
-  ],
-  "INFRA DAN PROJECT TABRU": [
-    {sheet:"INFRA TABRU", start:0, count:12}
-  ],
-  "INFRA DAN PROJECT LORI": [
-    {sheet:"INFRA LORI", start:0, count:12},
-    {sheet:"PROJECT LORI", start:12, count:4}
-  ]
+  "PROJECT RIWANG": [{sheet:"PROJECT RIWANG", start:0, count:12}],
+  "PROJECT TABRU": [{sheet:"PROJECT TABRU", start:0, count:12}],
+  "PROJECT LORI": [{sheet:"PROJECT LORI", start:0, count:12}]
 };
 
 /**
@@ -196,8 +189,8 @@ function replaceDepartmentOrder_(data) {
     "DEP-001":"GA", "DEP-002":"HR", "DEP-003":"SHE", "DEP-004":"LOGISTIK",
     "DEP-005":"OPERATIONAL", "DEP-006":"MOBILE PLANT", "DEP-007":"FIXED PLANT",
     "DEP-008":"POWER PLANT", "DEP-009":"INFRA DAN PROJECT",
-    "DEP-011":"INFRA DAN PROJECT RIWANG", "DEP-012":"INFRA DAN PROJECT TABRU",
-    "DEP-013":"INFRA DAN PROJECT LORI", "DEP-015":"DREDGING"
+    "DEP-011":"PROJECT RIWANG", "DEP-012":"PROJECT TABRU",
+    "DEP-013":"PROJECT LORI", "DEP-015":"DREDGING"
   };
   const formId = String(data.formId || ids[String(data.department_id || "")] || "");
   const targets = FORM_MAP[formId];
